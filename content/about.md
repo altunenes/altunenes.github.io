@@ -6,10 +6,9 @@ path = "about"
 
 I hold a degree in Psychology, where I developed a strong interest in human perception.
 
-I started programming during my undergraduate studies for scientific purposes, a passion that grew alongside my academic work. After completing my master's degree, I transitioned into software development professionally. I now work as a full time Rust developer, currently focused on building a GPU-accelerated desktop app.
+I started programming during my undergraduate studies for scientific purposes (mostly signal processing, ml stuff), a passion that grew alongside my academic work. After completing my master's degree, I transitioned into software development professionally. I now work as a full time Rust developer. I enjoy everything I do in a wide variety of fields as long as my energy and strength allow :-)
 
 
-Beyond my professional work, I enjoy creative coding/algorithmic art, exploring visual illusions, playing electric guitar, composing Dungeon Synth, observing budgies, and orienteering.
 
 <div style="text-align: center;">
     <div style="display: inline-block; margin-top: 20px; transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;">
