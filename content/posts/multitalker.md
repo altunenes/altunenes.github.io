@@ -52,7 +52,7 @@ model keeps TDT's writing style.
 
 That fixed it. On the AMI test meetings round 3 got 15.5%, plain TDT 26.5%.
 
-## <span style="color:orange;"> The numbers </span>
+## <span style="color:orange;"> simple bench </span>
 
 All scores are cpWER: word error rate where each real speaker is matched with the best output
 speaker, lower is better. Both systems get the same Nemotron-3 Diarization output. "Plain TDT" is
@@ -135,7 +135,7 @@ what.
 
 I also exported the TDT v3 version again with the same switch, so both models behave the same way.
 
-## <span style="color:orange;"> In Rust </span>
+## <span style="color:orange;"> Rust </span>
 
 The encoder is exported to ONNX with three extra inputs: the speaker's activity, everyone else's,
 and the switch. parakeet-rs runs the diarization, cuts the audio into chunks of about 20 s at
@@ -155,7 +155,7 @@ for u in model.transcribe(&audio, 16000, 1)? {
 }
 ```
 
-## <span style="color:orange;"> Where it falls short </span>
+## <span style="color:orange;"> limits </span>
 
 Two or four people at once is fine, eight at once comes out as fragments. It is also only as good
 as the diarization: if Nemotron misses a speaker, so does this. And since it runs once per speaker,

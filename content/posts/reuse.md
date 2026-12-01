@@ -28,7 +28,7 @@ The spectrogram fills in as the audio plays.
 
 </div>
 
-## <span style="color:orange;"> The ONNX road </span>
+## <span style="color:orange;"> ONNX road </span>
 
 Mamba's core is a selective scan: a small state per channel that gets decayed and updated every
 step. ONNX has no op for that. The closest thing is `com.microsoft.LinearAttention`, a contrib
@@ -48,8 +48,6 @@ Then the numbers, per 20 ms frame on my M3:
 I also tried NVIDIA's bigger offline model (30 bidirectional layers, their best quality). 0.19–0.33×
 real time on WebGPU, 3.3–3.9 GB of memory. At one point I ran several backends in the same
 process to compare them and watched it eat 26 GB of RAM. Lesson learned.
-
-## <span style="color:orange;"> What if I just... don't </span>
 
 I never considered writing the model myself. It felt like the "serious" path was the GPU and
 the runtime. But the more I looked at it, the less sense it made: every step is **one** frame.
@@ -92,9 +90,8 @@ fn scan16(s: &mut [f32; 16], a: &[f32; 16], delta: f32, dx: f32,
 in that loop stops the compiler. The scans for different channels are independent, so they run
 in parallel with `rayon`.
 
-## <span style="color:orange;"> Is it actually right? </span>
 
-A denoiser that "sounds fine" can still be wrong in ways you don't hear. So I compared every
+But note that a denoiser that "sounds fine" can still be wrong in ways you don't hear. So I compared every
 output against a **float64** PyTorch reference.
 
 | | Difference from the float64 reference |
@@ -104,7 +101,7 @@ output against a **float64** PyTorch reference.
 
 1.5e-6 is about as close as PyTorch's own float32 run gets.
 
-## <span style="color:orange;"> The numbers </span>
+## <span style="color:orange;"> simple bench </span>
 
 Same M3 (8 cores, 16 GB), idle, time per 20 ms frame:
 
@@ -121,7 +118,7 @@ Without Accelerate (the `matrixmultiply` path) 8 layers takes 21.4 ms on the sam
 on other platforms 4–6 layers is the safer pick. And the machine has to be reasonably free: when
 I ran it next to a game, frame times went up.
 
-## <span style="color:orange;"> Fewer layers? </span>
+## <span style="color:orange;"> Fewer layers </span>
 
 The model was trained so you can stop after any of 3 to 12 layers, each with its own decoders.
 I couldn't hear a difference between 4 and 8, so I measured it on the same VoiceBank-DEMAND clip,
@@ -144,7 +141,7 @@ against the clean original (SI-SDR, higher is better):
 
 </div>
 
-## <span style="color:orange;"> Using it </span>
+## <span style="color:orange;"> reuse-rs how to use it</span>
 
 ```rust
 use reuse_rs::Denoiser;
@@ -172,7 +169,7 @@ I leave it at 0.
 I'm also adding it to GStreamer as a
 `reusedenoise` element, so it can sit in any pipeline.
 
-## <span style="color:orange;"> Where it falls short </span>
+## <span style="color:orange;"> limits </span>
 
 - When the background noise is **other people talking**, it struggles. Which makes sense: from
   the model's point of view, that noise is speech too. More examples are in the
