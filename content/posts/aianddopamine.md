@@ -3,7 +3,7 @@ title = "AI and the dopamine loop"
 date = "2026-10-17"
 
 [taxonomies]
-tags=["cognition","dopamine","thoughts"]
+tags = ["ai", "cognition", "dopamine", "thoughts"]
 +++
 
 ## <span style="color:orange;">Effort without reward</span>

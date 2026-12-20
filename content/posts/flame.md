@@ -3,19 +3,12 @@ title = "How to render fire as real geometry on the GPU"
 date = "2026-07-28"
 
 [taxonomies]
-tags=["rust","bevy","gamedev","willcaster","shaders"]
+tags = ["rust", "bevy", "gamedev", "willcaster", "shaders"]
 +++
 
-There are a lot of ways to put fire in a game, and almost all of them are a trick
-in a fragment shader. You take a flat quad, point it at the camera, and colour the
-pixels so they look like flames. The geometry is just a billboard, the fire only
-lives in the pixels. That's what ships in
-[Willcaster](https://store.steampowered.com/app/4953880/Willcaster/) and it works
-fine.
+Most game fire lives in pixels on a flat billboard quad. That's what ships on the braziers in [Willcaster](https://store.steampowered.com/app/4953880/Willcaster/), and it works fine.
 
-This post is about a different one I don't really see people do: growing the fire
-out of **real mesh**, on the GPU, at runtime. It looks different, it happens to be
-cheaper to run, and the pipeline behind it is the actual reason I built any of it.
+This post is about a different approach I don't see often: growing the fire out of **real mesh**, on the GPU, at runtime. It looks different, happens to be cheaper to run, and the pipeline behind it is the real reason I built it.
 
 <div align="center">
 
@@ -28,58 +21,21 @@ cheaper to run, and the pipeline behind it is the actual reason I built any of i
 
 </div>
 
-## <span style="color:orange;"> The normal way, and what it actually costs </span>
+## <span style="color:orange;">The normal way, and what it costs</span>
 
-My brazier fire is a small raymarch. For every pixel the flame covers, the shader
-walks 8 steps up through an imaginary column of fire, and at each step it samples
-some noise to decide how thick the flame is there. That's a few hundred little
-calculations per pixel, and it happens every frame, for every pixel of fire on
-screen.
+My brazier fire is a small raymarch. For every pixel the flame covers, the shader walks 8 steps up through an imaginary column of fire and samples noise at each step to decide how thick the flame is there.
 
-That last part is the important bit. Walk the camera closer so the fire fills more
-of the screen and it gets more expensive, even though nothing about the fire
-changed. You pay by the pixel, forever.
+Walk the camera closer so the fire fills more of the screen and it gets more expensive, even though nothing about the fire changed. You pay by the pixel, every frame. It's cheap enough for small braziers, so I never worried about it, until I built the grass pipeline and saw the contrast.
 
-It's cheap enough here (the braziers are small on screen), so I never worried
-about it. But it set up the contrast that made the other approach interesting.
+## <span style="color:orange;">Why I built this in the first place</span>
 
-## <span style="color:orange;"> Why I built this in the first place </span>
+The grass in Willcaster grows on the GPU. A compute shader fills a buffer with one entry per blade, a vertex shader reads that buffer and builds the bent geometry for each one, and nothing touches the CPU after setup.
 
-The grass in Willcaster grows on the GPU. A compute shader fills a buffer with one
-entry per blade, a vertex shader reads that buffer and builds the actual bent
-geometry for each one, and nothing touches the CPU after setup.
+The bezier part isn't my idea. Back in the spring I wrote a small ShaderToy, [*Cubic Bezier Grass*](https://www.shadertoy.com/view/7fSSRc), messing with the math from Sucker Punch's [*Procedural Grass in Ghost of Tsushima*](https://www.youtube.com/watch?v=Ibe1JBF5i5Y) talk: each blade is a cubic bezier spine, you take the derivative for the tangent, and extrude a tapered width so it has volume and catches light. ShaderToy has no vertex stage, so I had to raymarch the geometry per pixel just to see it, which is wildly expensive and was only where I got the math right before moving it into Bevy.
 
-The bezier part isn't my idea. Back in the spring I wrote a little ShaderToy,
-[*Cubic Bezier Grass*](https://www.shadertoy.com/view/7fSSRc), messing with the
-math from Sucker Punch's [*Procedural Grass in Ghost of
-Tsushima*](https://www.youtube.com/watch?v=Ibe1JBF5i5Y) talk: each blade is a
-cubic bezier spine, you take the derivative to get the tangent, and use that to
-extrude a tapered width so the blade has volume and catches light. ShaderToy has
-no vertex stage, so to even see it I had to raymarch the geometry per pixel, which
-is wildly expensive and was never the point. It was just where I got the math
-right before moving it onto the GPU properly.
+Grass is just border decoration, though. Willcaster is a game about casting spells, and I don't want spells to be flat sprites stuck to the camera. I want real geometry sitting in the world: ice that catches a highlight, gold that looks like metal, fire that keeps its shape when you move around it. Because the result is ordinary mesh, it drops into the engine's normal PBR lighting, depth, and shadows for free. Grass was the cheapest thing to prove the pipeline on, fire is the second, and the spells are where it's headed.
 
-But grass is just decoration here, a bit of green on the border tiles. It isn't
-why I wrote any of this. Willcaster is a game about casting spells, and I don't
-want those spells to be flat sprites stuck to the camera. I want them to be real
-geometry sitting in the world: ice that catches a highlight, gold that actually
-looks like metal, fire that has a shape when you walk around it. That's the payoff
-of doing it this way. Because the result is ordinary mesh, it drops onto the
-engine's normal lighting, depth and shadows for free, the same PBR every other
-object gets. A billboard fakes all of that and falls apart the moment the camera
-moves. Grass was just the cheapest thing to prove the pipeline on. Fire is the
-second, and the spells are where it's actually headed.
-
-The shape of it is small. Bevy lets you add your own passes to its render graph,
-so there's a compute pass that fills a plain GPU buffer, and then that same buffer
-is handed to an ordinary material as a read-only input, so Bevy's normal mesh
-drawing reads it in the vertex shader. No custom renderer, no custom draw calls, no
-extra crates. I fill a buffer, Bevy draws a mesh, and the vertex shader reads the
-buffer to decide where each vertex goes.
-
-The whole trick is really just this one struct. The compute pass writes into the
-buffer, and the material holds it as a normal read only binding the vertex shader
-can read:
+In Bevy, a compute pass in the render graph fills a plain GPU buffer, and an ordinary material binds that same buffer as read only input for its vertex shader. No custom renderer, no custom draw calls, no extra crates. The whole trick is this one struct:
 
 ```rust
 #[derive(Asset, TypePath, AsBindGroup, Clone)]
@@ -89,14 +45,11 @@ pub struct FlameMaterial {
 }
 ```
 
-That `visibility(vertex)` is the important part. It says the buffer is readable
-from the vertex stage, which is what lets an ordinary material grow geometry from
-compute output without me writing any draw code at all.
+That `visibility(vertex)` lets an ordinary material grow geometry from compute output without me writing any draw code at all.
 
-## <span style="color:orange;"> Flames as ribbons </span>
+## <span style="color:orange;">Flames as ribbons</span>
 
-The compute pass does the same job as it does for grass, except each entry is now
-a "tongue" of flame instead of a blade:
+The compute pass does the same job as grass, except each entry is a "tongue" of flame instead of a blade:
 
 ```wgsl
 struct Tongue {
@@ -126,9 +79,7 @@ fn main(@builtin(global_invocation_id) id: vec3<u32>) {
 
 That's the entire "simulation". A few dozen tongues, placed once.
 
-Then the vertex shader turns each tongue into a ribbon: a curve that starts at the
-base, rises, leans over, and lashes side to side at the tip, so it looks like it's
-licking upward instead of standing still.
+Then the vertex shader turns each tongue into a ribbon: a curve that starts at the base, rises, leans over, and lashes side to side at the tip:
 
 ```wgsl
 // a curve up from the root that leans forward and whips at the top
@@ -142,40 +93,19 @@ let center = bezier(p0, p1, p2, p3, t);
 out.local_pos = center + perp * (side * width);
 ```
 
-The flicker, the licking, the wobble are all just `time` fed into that curve. The
-tongues themselves never change after they're placed. The colour is a warm
-gradient, white-hot at the base, cooling to orange and then red as it climbs.
+The flicker, licking, and wobble are all just `time` fed into that curve. The tongues themselves never change after they're placed. The colour is a warm gradient, white hot at the base, cooling to orange and red as it climbs.
 
-The shaders were the easy half, honestly. The hard half was the Rust holding them
-up: getting a buffer the GPU writes into to line up with a material the GPU also
-reads from, on Bevy's render graph, without the two disagreeing about when things
-exist. That took a few rewrites and one bug that only turned up on some frames,
-and I'll spare you the exact shape of it here. If you're building something
-similar and hit the same wall, come find me, I'm happy to compare notes.
+The shaders were the easy half. The hard half was the Rust holding them up: getting a buffer the GPU writes into to line up with a material the GPU reads from on Bevy's render graph, without the two disagreeing about when things exist. That took a few rewrites and one bug that only turned up on some frames, and I'll spare you the exact shape of it here. If you're building something similar and hit the same wall, come find me, I'm happy to compare notes.
 
-The result is a flame you can turn on wireframe and see is genuinely made of
-triangles. It's the one on the right in the clip up top.
+Turn on wireframe and you can see the flame on the right in the clip up top is genuinely made of triangles.
 
-## <span style="color:orange;"> Back to the cost </span>
+## <span style="color:orange;">Back to the cost</span>
 
-Now the comparison pays off. The compute pass that places the tongues runs for a
-handful of frames when the room loads, and then switches itself off, because the
-tongues never move after that. From then on the fire is just a few dozen ribbons
-drawn like any other model, plus a very cheap pixel shader. It doesn't care how
-close the camera gets. The heavy lifting happened once, at the start, and never
-again.
+The compute pass that places the tongues runs for a handful of frames when the room loads, then switches itself off, because the tongues never move after that. From then on the fire is just a few dozen ribbons drawn like any other model, plus a cheap pixel shader. It doesn't care how close the camera gets.
 
-So the raymarch, the "simpler looking" one, pays for itself every frame per pixel.
-The mesh fire, the "fancier" one, pays once and coasts.
+So the raymarch, the "simpler looking" one, pays every frame per pixel. The mesh fire pays once and coasts.
 
-The one thing the mesh version loses is softness. Real geometry has hard edges,
-and no amount of noise fully hides that a flame is made of triangles, so it reads
-a bit more stylised. Willcaster isn't a stylised game, so the soft raymarch is
-what's on the braziers. But the mesh flame stays in the project as a toggle,
-because I think it's a neat idea more people should play with, and because the
-same pipeline will drive things like a wall of fire later, where hard directional
-geometry is exactly what you want.
-
+What the mesh version loses is softness. Real geometry has hard edges, and no amount of noise fully hides that it's made of triangles, so it reads a bit more stylised. Willcaster isn't a stylised game, so the soft raymarch stays on the braziers. The mesh flame stays in the project as a toggle, and the same pipeline drives spells like a wall of fire where hard directional geometry is what you actually want.
 
 <div align="center">
 
@@ -183,23 +113,13 @@ geometry is exactly what you want.
   <source src="/videos/des.mp4" type="video/mp4">
   Your browser does not support the video tag.
 </video>
-Flame wall in Willcaster made with the same compute gen mesh tech.
-*THIS IS FINE.*
+
+*Flame wall in Willcaster made with the same compute mesh pipeline. THIS IS FINE.*
 
 </div>
 
-## <span style="color:orange;"> Why bother </span>
+## <span style="color:orange;">Why bother</span>
 
-The game didn't need any of this. The first flame was fine. But the grass pipeline
-turned out to be a general tool rather than a grass thing, and pointing it at fire
-cost me an afternoon and taught me more about where GPU time actually goes than
-any amount of reading would have.
+The game didn't need any of this. The first flame was fine. Pointing the grass pipeline at fire just cost an afternoon and taught me more about where GPU time actually goes than reading about it would have.
 
-That's most of what these posts are going to be: small detours where I tried the
-weird version of something and wrote down what happened.
-
-**[Willcaster is on Steam](https://store.steampowered.com/app/4953880/Willcaster/)**
-if you want to see where all of this ends up. Wishlists genuinely help a small
-game like this a lot.
-
-More soon.
+**[Willcaster is on Steam](https://store.steampowered.com/app/4953880/Willcaster/)** if you want to see where all of this ends up. Wishlists genuinely help a small game like this a lot.

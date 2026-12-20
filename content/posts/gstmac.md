@@ -1,28 +1,26 @@
 +++
-title = "How We Fixed macOS GStreamer Library Path Issues in Rust Releases"
+title = "How I Fixed macOS GStreamer Library Path Issues in Rust Releases"
 date = "2025-09-02"
+
 [taxonomies]
-tags=["GStreamer", "macOS", "Rust"]
+tags = ["gstreamer", "macos", "rust"]
 +++
 
-## <span style="color:orange;">How I Fixed macOS GStreamer Library Path Issues in Rust Releases</span>
-
-Very short post but I spent way too many hours debugging why our Rust app worked fine in development but kept crashing on macOS release builds due to GStreamer library conflicts. Users would see this error when double-clicking the app:
+My Rust app ran fine in development, then crashed immediately on macOS release builds whenever a user double clicked it:
 
 ```bash
-  objc[43583]: Class GstCocoaApplicationDelegate is implemented in both
-  /Library/Frameworks/GStreamer.framework/Versions/1.0/lib/libgstreamer-1.0.0.dylib
-  and /Users/user/app/gstreamer/lib/libgstreamer-1.0.0.dylib
+objc[43583]: Class GstCocoaApplicationDelegate is implemented in both
+/Library/Frameworks/GStreamer.framework/Versions/1.0/lib/libgstreamer-1.0.0.dylib
+and /Users/user/app/gstreamer/lib/libgstreamer-1.0.0.dylib
 ```
 
-### <span style="color:orange;">The Problem</span>
+## <span style="color:orange;">The problem</span>
 
-Turns out our GitHub Actions script was trying to fix `@rpath` entries with `install_name_tool`, but those commands were just failing silently.
+My GitHub Actions script was calling `install_name_tool` to rewrite `@rpath` entries so the app would load the bundled GStreamer instead of the system one. Those calls were failing silently.
 
+By default, Rust binaries on macOS do not reserve enough Mach-O header padding for `install_name_tool` to rewrite longer library paths.
 
-Rust binaries don't have enough header padding by default for `install_name_tool` to actually work.
-
-### <span style="color:orange;">The Solution</span>
+## <span style="color:orange;">The fix</span>
 
 Add this linker flag to your macOS Rust builds:
 
@@ -30,10 +28,9 @@ Add this linker flag to your macOS Rust builds:
 export RUSTFLAGS="$RUSTFLAGS -C link-arg=-Wl,-headerpad_max_install_names"
 ```
 
-This simple flag reserves enough space in the binary header so the tool can actually do its job.
+That reserves the maximum header space so `install_name_tool` can actually rewrite the paths instead of quietly bailing out.
 
-- **Before:** Binary had unfixable `@rpath` entries → loaded both system and bundled GStreamer → conflicts
-- **After:** Binary library paths properly fixed → loads only bundled GStreamer → works perfectly
+* **Before:** `@rpath` stayed broken, so macOS loaded both system and bundled GStreamer and crashed on duplicate Obj-C classes.
+* **After:** Paths rewrite cleanly and only the bundled libraries load.
 
-
-So always verify that your `install_name_tool` commands actually succeed. Silent failures can waste hours of debugging!
+Also, check exit codes on `install_name_tool` in CI. Silent failures waste hours.

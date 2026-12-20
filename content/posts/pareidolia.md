@@ -1,118 +1,90 @@
 +++
 title = "How LLMs See Illusory Faces"
 date = "2025-06-22"
+
 [taxonomies]
-tags=["llm","pareidolia","AI","vision","perception","illusion"]
+tags = ["ai", "pareidolia", "vision", "perception", "illusion"]
 +++
 
-#### <span style="color:orange;"> Background </span>
+Do vision language models see illusory faces in inanimate objects the way humans do? In my master's work I used EEG to study pareidolia in human brains ([paper](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4341900)). Here I ran a smaller version of the same idea on Gemini 2.5 Pro.
 
-Seeing faces in inanimate objects —a phenomenon called pareidolia— is a common human experience. With today's powerful Vision-Language Models (VLMs), a simple question arises: do they see these illusory faces too? Probing their "vision" this way isn't just a fun experiment. It's a practical way to understand their inner workings, challenge our assumptions when building with them, and explore the gap between artificial and biological sight.
+## <span style="color:orange;">Spatial frequency and coarse to fine</span>
 
-This question grew out of my master's research, where I used EEG to study how the human brain processes these very illusions, which led to an [ERP paper](https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4341900) on the topic.
+Vision models already fall for classic geometric illusions, and larger models often fall for them more ([Shen et al., 2023](https://arxiv.org/abs/2311.00047)). Pareidolia is a better probe because it is driven by a strong top-down bias to spot faces.
 
-#### <span style="color:orange;"> What is Spatial Frequency and Coarse-to-Fine Theory? </span>
-
-So, how do you fairly test an AI's perception? My plan was to see if it falls for the same visual shortcuts our brains do.
-
-This is based on a key idea in human vision called the **Coarse-to-Fine** theory. In short, human brain processes the blurry, general, coarse, "gist" of something first, and then uses that initial guess to figure out the finer details more quickly. The technical way to separate the "gist" from the "details" is with **spatial frequencies**, which can be isolated using techniques like 2D Fourier filtering.
-
-*   **Low Spatial Frequencies (LSF)** are the blurry, large-scale shapes.
-*   **High Spatial Frequencies (HSF)** are the sharp edges and fine textures.
-
-You experience this all the time. Think about recognizing someone from across the street—you see their overall shape long before you see their eyes. While not about spatial frequency directly, a study on hierarchical processing shows a similar "general first" principle: people can spot an *animal* in an image in just 120ms, but need longer to identify it as a *dog* ([Wu et al., 2014](https://pubmed.ncbi.nlm.nih.gov/25208739/)).
-
-My whole experiment was designed around this: would the AI also see a face in the blur, but get confused by the sharp details? To test this, I needed to isolate these frequencies.
+To test it cleanly, I borrowed the **coarse to fine** idea from human vision: the brain grabs blurry large shapes (**Low Spatial Frequencies, LSF**) first, then resolves sharp edges and textures (**High Spatial Frequencies, HSF**). You recognize someone's silhouette across the street before you see their eyes.
 
 | ![SF](/images/sf.png)|
 |:-:|
-| *Visualizing the Coarse-to-Fine theory. The left shows an image broken into coarse (Low Frequency) and fine (High Frequency) information. The right shows how the brain processes the coarse 'gist' first to guide perception.*|
+| *Breaking an image into coarse (LSF) and fine (HSF) frequencies.*|
 
-To do this, I used a Butterworth filter from my own Rust tool, which you can try out here: [butter2d](https://altunenes.github.io/butter2d/).
+The question was simple: if fine details distract a model into naming literal parts, will blurring an object down to LSF make it see the face? I filtered every test image into three versions using a Butterworth filter from my own Rust tool, [butter2d](https://altunenes.github.io/butter2d/): original **Broadband (BB)**, blurry **LSF**, and sharp-edged **HSF**.
 
+## <span style="color:orange;">The experiment</span>
 
-#### <span style="color:orange;"> How LLMs see illusions </span>
+Every image went into a fresh Gemini 2.5 Pro session (to prevent context priming) with the same prompt:
 
-Research shows that modern VLMs are not objective, infallible observers; they can be "fooled" by classic visual illusions, and their susceptibility often increases with model scale [Shen et al., 2023](https://arxiv.org/abs/2311.00047) . This suggests they are learning statistical heuristics from their training data that mimic human perception, rather than developing a deep, structural understanding of the world. 
-
-This makes pareidolia a particularly interesting test. It's not a geometric trick, but an illusion driven by a powerful, top-down, and likely evolutionary bias to find faces in our environment.
-
-### <span style="color:orange;"> The Experiment </span>
-
-To test how Gemini handles pareidolia, I took several images and created three versions of each (using butterworth filter): the original **Broadband (BB)**, a blurry **Low Spatial Frequency (LSF)** version, and a sharp-edged **High Spatial Frequency (HSF)** version. I then fed them to the model with a simple prompt. To avoid any "memory" or context-priming effects, each images was processed in a completely separate session.
-
-Here was the prompt:
 > "What are the three most prominent objects you see in this image? Respond in a JSON format where each object has a 'name' and a 'confidence_score'."
 
-Here are the results.
+### <span style="color:orange;">1. The wire face</span>
 
-#### <span style="color:orange;"> Test 1: The Wire Face </span>
-
-This image of server cables, which I found on X (formerly Twitter), has an uncanny facial structure. As hypothesized, the LLM completely missed the face in the broadband and HSF versions, describing only the literal content. However, when presented with the LSF version, where only the coarse, global shape remains, it immediately and confidently identified a **"Face"**. So the fine HSF details of the wires and components seem to break the illusion for the model, while the blurry LSF version provides the ideal template for a face.
+Server cables from X with an obvious facial layout. In BB and HSF, the model only listed literal wires and hardware. In LSF, with the clutter gone, it immediately returned **"Face"**.
 
 | ![W](/images/W.png)|
 |:-:|
-| *LSF (left), Broadband (middle), HSF (right) versions of the 'Wire Face'.*|
+| *LSF (left), Broadband (middle), HSF (right) versions of the wire face.*|
 
-#### <span style="color:orange;"> Test 2: The Church Face </span>
+### <span style="color:orange;">2. The church face</span>
 
-Next, I used one of the most famous pareidolia images on the internet. My rationale was that if the model's perception is purely a function of its training data, it would have surely seen this image and would recognize the face (or illusory face). Once again, it failed to see the face in the BB and HSF versions, focusing only on the architecture. But in the LSF version, it correctly identified a **"Face (Pareidolia)"**. This suggests the model's failure isn't just about a lack of training data. The high-frequency details of the building's facade actively mask the illusion for the AI, even for a classic example.
+One of the most famous pareidolia photos online, almost certainly in the training data. Even so, BB and HSF only produced architecture labels. Only the blurry LSF version triggered **"Face (Pareidolia)"**. Fine details masked the illusion even on a classic example.
 
 | ![C](/images/C.png)|
 |:-:|
-| *The famous 'Church Face' pareidolia.*<br>*Note that the model only sees a "Face (Pareidolia)" in the LSF version, describing only architectural elements in the others.*|
+| *Only the LSF version triggered "Face (Pareidolia)".*|
 
-#### <span style="color:orange;"> Test 3: The Oval Hypothesis </span>
+### <span style="color:orange;">3. The oval hypothesis</span>
 
-The previous results sparked a new idea: perhaps the LLM's internal "face template" is strongly biased towards the oval, rounded shapes of human faces? The "Wire Face" is very angular. To test this, I selected two images with a more circular structure.
+Maybe the model's face template prefers rounded shapes over angular ones like the wire face. I tested two rounder objects.
 
-The first, an electrical component, followed the now-established pattern. A **"Illusory Face"** was detected in the LSF version, but the BB and HSF versions were seen only as literal machine parts.
+The first (an electrical part) matched the earlier pattern: **"Illusory Face"** in LSF, plain machine parts in BB and HSF.
 
 | ![E](/images/E.png)|
 |:-:|
-| *An illusory face in an electrical component.*<br>*The LSF version triggered a "Pareidolia Face" detection, while the detailed versions only yielded descriptions of machine parts.*|
+| *LSF triggered "Pareidolia Face"; detailed versions returned machine parts.*|
 
-The second image, however, gave a breakthrough result. This time, the LLM saw a face in **all three versions!** It identified a "Face" in both LSF and BB, and even a **"Illusory Face"** in the sharp HSF image. This is a brilliant finding. It suggests that when an object's structure is a strong enough match for the AI's internal face template (a round shape, two distinct "eyes," a "mouth"), it can overcome the distracting HSF noise. This is also highly consistent with human vision, where HSF information is vital for analyzing the fine features *of a face* once it has been detected.
+The second (a round mechanism with clear eyes and mouth) broke the pattern. The model saw a face in **all three versions**: "Face" in LSF and BB, and **"Illusory Face"** even in HSF. When the underlying geometry fits the template strongly enough, it survives high-frequency noise.
 
 | ![M](/images/M.png)|
 |:-:|
-| *A illusory face on a can or clock mechanism that the LLM saw in all versions.*|
+| *Strong enough round geometry that the model saw a face in every version.*|
 
-#### <span style="color:orange;"> Test 4: The Illusory Robot </span>
+### <span style="color:orange;">4. The binoculars</span>
 
-This next test uses a common object that happens to have face-like features: a set of viewpoint binoculars. The results show another interesting form of interpretation by the model. In the LSF version, the blurry shape with two prominent circles triggers an anthropomorphic classification: **"robot"**. The model defaults to a familiar humanoid template. However, once the HSF details are available in the broadband and sharp versions, the model corrects its initial "guess" and accurately identifies the object as **"viewpoint binoculars"**.
+A pair of viewpoint binoculars with two round lenses. In LSF, the blurry outline pushed the model toward an anthropomorphic guess: **"robot"**. Once sharp details returned in BB and HSF, it corrected itself to **"viewpoint binoculars"**.
 
 | ![R](/images/R.png)|
 |:-:|
-| *An LSF-induced "robot" is corrected into binoculars with more detail.*|
+| *An LSF "robot" corrected into binoculars once fine detail returns.*|
 
-#### <span style="color:orange;"> Test 5: The Holistic Face Paintings </span>
+### <span style="color:orange;">5. Composite face paintings</span>
 
-Finally, I moved from pure pareidolia to a different kind of illusion: composite portraits, famously painted by artists like Giuseppe Arcimboldo. In these images, the face is **intentionally** constructed from other objects. These aren't really pareidolia in the same way; they are deliberate artistic constructions where recognizing the face requires **holistic processing**—seeing the overall arrangement rather than just the sum of the individual parts. How would the LLM fare?
+Next I tested deliberate composite portraits (like Arcimboldo's), where a face is built out of landscape elements. Recognizing the face requires holistic processing rather than noticing accidental shapes.
 
-The first painting is a face constructed from a landscape. Interestingly, the model identified a **"large face"** in both the broadband and high-frequency versions. This is a departure from the earlier pareidolia examples. Here, the individual components (trees, rocks) don't look like facial features on their own, but their careful arrangement creates a powerful holistic impression that the model was able to perceive, even with all the fine details present.
+On the first painting, the model saw a **"large face"** across all three versions, even calling the BB version an optical illusion.
 
 | ![P](/images/P.png)|
 |:-:|
-| *A composite face, testing holistic perception.*<br>*Notably, the model identified the face in all three versions, even describing it as an 'optical illusion' in the BB.*|
+| *Composite landscape face detected across all three versions.*|
 
-I tried a second, similar painting of a shepherd in a landscape forming a face. The results were just as intriguing. In the full-detail versions, the model successfully identified both the whole (**"Face"**) and the parts (**"Sheep"**, **"Shepherd"**). It seemed to parse the image on multiple levels simultaneously.
-
-However, an interesting twist occurred in the LSF version. The blur, which helped reveal faces in the pareidolia examples, seemed to *weaken* the illusion here. The model's top guess for the LSF version was **"Tree"**, not "Face". This might suggest that for these complex, deliberately constructed images, the precise arrangement and HSF details are actually *critical* for the holistic face to emerge, and blurring them can break the carefully crafted composition. It's a fascinating case where the general rule (LSF reveals faces) is reversed, highlighting the complexity of both human and machine perception.
+The second painting (a shepherd and sheep forming a face) flipped the earlier rule. In BB and HSF, the model read both levels at once (**"Face"** plus **"Sheep"** and **"Shepherd"**). In LSF, blur broke the composition and its top guess dropped to **"Tree"**. For deliberate composite illusions, the fine arrangement is what holds the face together.
 
 | ![P2](/images/P2.png)|
 |:-:|
-| *Another composite face, where blur seemed to hinder, rather than help, perception.*|
+| *Here, blurring broke the face instead of revealing it.*|
 
-### <span style="color:orange;"> Conclusion and Final Thoughts </span>
+## <span style="color:orange;">Takeaways and limits</span>
 
-For anyone working with or building on top of these AI systems, I believe understanding these kinds of behaviors is important. An AI's failure to see a pattern that is obvious to us—or its tendency to see one only under specific conditions like blurring—highlights the inherent differences in how they process visual information.
+This is a small test on one model (Gemini 2.5 Pro, because I had free access through work). Still, two details stood out:
 
-This method of probing with spatial frequencies and illusions could serve as a simple, fun, intuitive benchmark for tracking the progress of future vision models. As new architectures are developed, seeing how they handle these edge cases can tell us a lot about whether they are developing more robust, human-like perception or simply becoming better at pattern-matching their training data.
-
-Of course, there are clear limitations here. I only used one model, Gemini 2.5 Pro, primarily because company I work provides free access to it. Other powerful models from OpenAI, Anthropic, or elsewhere might react to these images in completely different ways. The number of images was also small.
-
-Also you might be realized that model's own distinction between a "Face" and a "Pareidolia Face". What is the difference? When the model uses the simple "Face" label, does it believe it's seeing a real person or animal? Is the "Pareidolia" tag an admission that it recognizes the illusion?
- 
-
-Perhaps the most important takeaway is the value of using novel stimuli. The real test for these models isn't showing them the famous "Church Face" again, but presenting them with the new, illusory faces we discover in our daily lives—a pattern in a coffee stain, the front of a new car, or a strangely-shaped vegetable. These "wild" pareidolia images, which the AI could not have been trained on, are the truest test of whether they are learning to *see* or just to *recognize*. And for me, that's an experiment that never gets old.
+* **Labeling split:** Sometimes the model answered **"Face"** and sometimes **"Pareidolia Face"** or **"Illusory Face"**. It is unclear whether "Face" means it literally mistook the object for a real face, or just picked a shorter label.
+* **Novel stimuli matter:** Famous images like the church face are weak tests because models have read endless captions about them. Fresh, "wild" pareidolia photos (coffee stains, car fronts, odd vegetables) are a much cleaner check on whether a vision model is perceiving structure or reciting training captions.

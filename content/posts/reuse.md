@@ -1,24 +1,16 @@
 +++
-title = "I forced a speech model onto the GPU for months. The CPU was faster."
+title = "Why a streaming speech model ran faster on CPU than on GPU"
 date = "2026-10-20"
 
 [taxonomies]
-tags=["Rust","audio","GStreamer","ML"]
+tags = ["rust", "audio", "gstreamer", "ml"]
 +++
 
-Back in March I wanted to clean noisy speech live, from a microphone, in Rust. NVIDIA has
-[Real-time RE-USE](https://huggingface.co/nvidia/Real-time_RE-USE): a streaming Mamba
-model that takes one 20 ms frame of audio at a time. Small, causal, made for exactly this.
+Back in March I wanted to clean noisy speech live from a microphone in Rust. NVIDIA has [Real-time RE-USE](https://huggingface.co/nvidia/Real-time_RE-USE), a streaming Mamba model that takes one 20 ms audio frame at a time.
 
-I was sure it had to run on the GPU. Neural network, real time, GPU. Because that's just how it goes,
-right? So I exported it to ONNX and ran it through [`ort`](https://github.com/pykeio/ort).
+I assumed it belonged on the GPU. Neural network, live audio, GPU. So I exported it to ONNX and ran it through [`ort`](https://github.com/pykeio/ort). After months of fighting it, the thing I ended up shipping, [reuse-rs](https://github.com/altunenes/re-use-rs), is plain Rust on the CPU, and it runs faster.
 
-This post is how that went, and why the thing I ended up shipping,
-[reuse-rs](https://github.com/altunenes/re-use-rs), is plain Rust on the CPU.
-
-Before the story, here's what it does: the same recording, clean original, noisy, and cleaned by
-reuse-rs (from [VoiceBank-DEMAND](https://huggingface.co/datasets/JacobLinCool/VoiceBank-DEMAND-16k)).
-The spectrogram fills in as the audio plays.
+First, here is what it sounds like (clean original, noisy, and cleaned by reuse-rs, from [VoiceBank-DEMAND](https://huggingface.co/datasets/JacobLinCool/VoiceBank-DEMAND-16k)):
 
 <div align="center">
 
@@ -28,43 +20,23 @@ The spectrogram fills in as the audio plays.
 
 </div>
 
-## <span style="color:orange;"> ONNX road </span>
+## <span style="color:orange;">ONNX road</span>
 
-Mamba's core is a selective scan: a small state per channel that gets decayed and updated every
-step. ONNX has no op for that. The closest thing is `com.microsoft.LinearAttention`, a contrib
-op in ONNX Runtime, so I mapped the scans onto it.
+Mamba's core is a selective scan: a small state per channel that decays and updates every step. ONNX has no op for that. The closest match is `com.microsoft.LinearAttention`, a contrib op in ONNX Runtime, so I mapped the scans onto it and reported a couple of runtime bugs along the way ([onnxruntime#27796](https://github.com/microsoft/onnxruntime/issues/27796), [#27996](https://github.com/microsoft/onnxruntime/pull/27996)).
 
-It worked. Sort of. I ran into problems inside ONNX Runtime on the way and reported what I found
-([onnxruntime#27796](https://github.com/microsoft/onnxruntime/issues/27796),
-[#27996](https://github.com/microsoft/onnxruntime/pull/27996)).
+The numbers per 20 ms frame on my M3 Air:
 
-Then the numbers, per 20 ms frame on my M3:
+* **WebGPU:** 16.9 ms with 4 layers, 20.6 ms with 8. Anything over 20 ms falls behind the microphone.
+* **CPU (ONNX Runtime):** about 70 ms.
+* **CoreML:** graph split, fell back to CPU, 168 to 198 ms.
 
-- **WebGPU:** 16.9 ms with 4 layers, 20.6 ms with 8. That's at the edge: anything over 20 ms
-  means you fall behind the microphone.
-- **CPU (ONNX Runtime):** about 70 ms.
-- **CoreML:** the graph got split, fell back to CPU, 168–198 ms.
+I also tested NVIDIA's larger offline model (30 bidirectional layers): 0.19 to 0.33x real time on WebGPU and 3.3 to 3.9 GB of RAM. At one point I loaded several backends in one process to compare them and watched it eat 26 GB of RAM.
 
-I also tried NVIDIA's bigger offline model (30 bidirectional layers, their best quality). 0.19–0.33×
-real time on WebGPU, 3.3–3.9 GB of memory. At one point I ran several backends in the same
-process to compare them and watched it eat 26 GB of RAM. Lesson learned.
+I never considered writing the model myself because the GPU and runtime felt like the "serious" path. Then I actually looked at the shape of the problem: every step is **one** frame, 321 frequency bins. You cannot batch the future from a live mic, and every frame depends on the previous state.
 
-I never considered writing the model myself. It felt like the "serious" path was the GPU and
-the runtime. But the more I looked at it, the less sense it made: every step is **one** frame.
-321 frequency bins. You can't batch the future, because a live mic hasn't produced it yet, and
-the model needs the state from the previous frame anyway.
+For each tiny frame, the GPU had to launch kernels, do a tiny burst of math, and sync back. The WebGPU numbers already gave it away: doubling from 4 to 8 layers only added 3.7 ms. Most of those ~17 ms were fixed frame overhead, not model compute.
 
-So for each tiny frame, the GPU has to launch kernels, run a bit of math, and sync back. My
-suspicion was that the launching and syncing was most of the bill.
-
-The WebGPU numbers already said so, I just hadn't read them that way: going from 4 to 8 layers
-only added 3.7 ms. Double the work, almost the same time. Most of those ~17 ms were fixed
-per-frame overhead, not the model.
-
-So I wrote it in plain Rust. The convolutions are im2col plus one matrix multiply (Accelerate on
-macOS, the [`matrixmultiply`](https://crates.io/crates/matrixmultiply) crate elsewhere). The scan
-is the interesting part. RE-USE uses a state size of 16 everywhere, so the state is a fixed
-`[f32; 16]` and the update is three tiny loops the compiler can vectorize:
+So I rewrote it in plain Rust. Convolutions are im2col plus one matrix multiply (Accelerate on macOS, [`matrixmultiply`](https://crates.io/crates/matrixmultiply) elsewhere). Because RE-USE uses a fixed state size of 16 everywhere, the scan becomes `[f32; 16]` and three tight loops the compiler can vectorize:
 
 ```rust
 fn scan16(s: &mut [f32; 16], a: &[f32; 16], delta: f32, dx: f32,
@@ -86,22 +58,18 @@ fn scan16(s: &mut [f32; 16], a: &[f32; 16], delta: f32, dx: f32,
 }
 ```
 
-`fast_exp` is a polynomial `exp` (about 1 ulp) written so it vectorizes too, because `f32::exp`
-in that loop stops the compiler. The scans for different channels are independent, so they run
-in parallel with `rayon`.
+`fast_exp` is a polynomial `exp` (around 1 ulp) written so the loop stays vectorized, because calling `f32::exp` inside it blocks auto vectorization. Independent channels run in parallel with `rayon`.
 
+Because a denoiser can "sound fine" while quietly drifting, I checked every output against a **float64** PyTorch reference:
 
-But note that a denoiser that "sounds fine" can still be wrong in ways you don't hear. So I compared every
-output against a **float64** PyTorch reference.
-
-| | Difference from the float64 reference |
+| | Difference from float64 reference |
 |---|---|
 | reuse-rs | **1.5e-6** |
 | ONNX export through `ort` | 2.4e-3 |
 
 1.5e-6 is about as close as PyTorch's own float32 run gets.
 
-## <span style="color:orange;"> simple bench </span>
+## <span style="color:orange;">Benchmarks</span>
 
 Same M3 (8 cores, 16 GB), idle, time per 20 ms frame:
 
@@ -111,18 +79,13 @@ Same M3 (8 cores, 16 GB), idle, time per 20 ms frame:
 | 6 | **11.5 ms** | 17.4 ms |
 | 8 | **14.7 ms** | 20.6 ms |
 
-Memory went from about 420 MB to about 150 MB. And the CPU numbers grow with the work (+6.3 ms
-from 4 to 8 layers), which is what you want: the time goes into the model, not around it.
+RAM dropped from ~420 MB to ~150 MB, and CPU time scales cleanly with layer count (+6.3 ms from 4 to 8 layers), meaning the cycles actually go into the model.
 
-Without Accelerate (the `matrixmultiply` path) 8 layers takes 21.4 ms on the same machine, so
-on other platforms 4–6 layers is the safer pick. And the machine has to be reasonably free: when
-I ran it next to a game, frame times went up.
+Without Accelerate (the `matrixmultiply` path), 8 layers take 21.4 ms on the same machine, so 4 to 6 layers is the safer default on other platforms. The CPU also needs headroom: frame times rose when I ran it alongside a game.
 
-## <span style="color:orange;"> Fewer layers </span>
+## <span style="color:orange;">Fewer layers</span>
 
-The model was trained so you can stop after any of 3 to 12 layers, each with its own decoders.
-I couldn't hear a difference between 4 and 8, so I measured it on the same VoiceBank-DEMAND clip,
-against the clean original (SI-SDR, higher is better):
+The model was trained so you can exit after any of 3 to 12 layers, each with its own decoder. I could not hear a difference between 4 and 8 layers, so I measured SI-SDR on the clip above (higher is better):
 
 | | SI-SDR |
 |---|---|
@@ -131,7 +94,7 @@ against the clean original (SI-SDR, higher is better):
 | 6 layers | 16.6 dB |
 | 8 layers | 16.7 dB |
 
-0.3 dB between 4 and 8, for 1.75× the speed. That's one clip, but it matches my ears.
+0.3 dB difference for 1.75x the speed. One clip, sure, but it matches my ears.
 
 <div align="center">
 
@@ -141,7 +104,7 @@ against the clean original (SI-SDR, higher is better):
 
 </div>
 
-## <span style="color:orange;"> reuse-rs how to use it</span>
+## <span style="color:orange;">Using reuse-rs</span>
 
 ```rust
 use reuse_rs::Denoiser;
@@ -153,8 +116,7 @@ let clean = denoiser.process(&noisy_chunk)?;
 let rest = denoiser.flush()?;
 ```
 
-Output is delayed by exactly one frame (20 ms). Other sample rates (8 to 48 kHz) and look-ahead
-(the model waits for up to 2 future frames, 20 ms each) are set with `Config`:
+Output latency is one frame (20 ms). Other sample rates (8 to 48 kHz) and lookahead (up to 2 future frames, 20 ms each) go through `Config`:
 
 ```rust
 use reuse_rs::{Config, Denoiser};
@@ -163,26 +125,15 @@ let config = Config { layers: 4, sample_rate: 48000, look_ahead: 1 };
 let mut denoiser = Denoiser::with_config("realtime_reuse/model.safetensors", config)?;
 ```
 
-On the VoiceBank-DEMAND clip above, look-ahead gained only about 0.1 dB SI-SDR, so for a live mic
-I leave it at 0.
+Lookahead only added ~0.1 dB SI-SDR on the clip above, so for a live mic I leave it at 0. I am also wrapping it as a `reusedenoise` GStreamer element so it drops straight into pipelines.
 
-I'm also adding it to GStreamer as a
-`reusedenoise` element, so it can sit in any pipeline.
+## <span style="color:orange;">Limits</span>
 
-## <span style="color:orange;"> limits </span>
+* **Background speech:** when the noise is other people talking, it struggles. From the model's point of view, that is speech too (more examples in the [README](https://github.com/altunenes/re-use-rs)). If you do not need live processing, NVIDIA's offline model handles it better, and [SpeechLens](https://github.com/faraday/SpeechLens) runs it on Apple Silicon.
+* **Sample rate:** all timings above are at 16 kHz. At 48 kHz each frame is roughly 3x the work (~25 ms for 4 layers on M3, too slow for live audio), so resample to 16 kHz for live streams.
+* **License:** the code is MIT/Apache-2.0, while NVIDIA's weights are **non-commercial**.
 
-- When the background noise is **other people talking**, it struggles. Which makes sense: from
-  the model's point of view, that noise is speech too. More examples are in the
-  [README](https://github.com/altunenes/re-use-rs). If you don't need real time, NVIDIA's offline
-  model does better, and [SpeechLens](https://github.com/faraday/SpeechLens) runs it on Apple
-  Silicon.
-- All speed numbers here are 16 kHz. Every frame at 48 kHz is about 3 times the work, so my rough
-  estimate for 4 layers on the M3 is about 25 ms per frame: too slow for a live stream. For live
-  audio, resampling to 16 kHz is the fast option.
-- The code is MIT/Apache-2.0, but the weights are NVIDIA's, under a **non-commercial** license.
+The GPU was not broken here, just the wrong shape for one stream of tiny sequential frames. The CPU was sitting right there the whole time.
 
-The thing I keep thinking about: the GPU wasn't wrong, it was just the wrong shape for the job.
-For one stream of tiny frames, the CPU was sitting right there the whole time.
-
-- GitHub: [altunenes/re-use-rs](https://github.com/altunenes/re-use-rs)
-- crates.io: [reuse-rs](https://crates.io/crates/reuse-rs)
+* GitHub: [altunenes/re-use-rs](https://github.com/altunenes/re-use-rs)
+* crates.io: [reuse-rs](https://crates.io/crates/reuse-rs)

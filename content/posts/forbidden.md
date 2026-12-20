@@ -1,74 +1,68 @@
 +++
 title = "Why Shaders Turn Black: negatives in pow() and sqrt()"
 date = "2025-08-13"
+
 [taxonomies]
-tags=["GPU","math","shaders", "GLSL"]
+tags = ["gpu", "math", "shaders", "glsl"]
 +++
 
-## <span style="color:orange;">Why Shaders Turn Black: negatives in pow() and sqrt()</span>
+Random black pixels in a shader usually come down to a silent domain error in `sqrt()` or `pow()`.
 
-Black pixels appearing in a shader often trace back to a mathematical domain error. The most common sources are the `sqrt()` and `pow()` functions when they receive invalid inputs.
+In GLSL, `sqrt(x)` is undefined for `x < 0`, and `pow(x, y)` is undefined for any `x < 0` (even when `y` is an integer) or when `x == 0` and `y <= 0`. Most GPUs emit `NaN`, which poisons every calculation downstream and renders as black. Compilers rarely warn you.
 
-In GLSL, `sqrt(x)` is undefined if `x` is negative. Similarly, `pow(x, y)` is undefined if `x` is negative and `y` is not an integer. When asked to perform an undefined operation, most GPUs return `NaN` (Not a Number). Any further math involving this `NaN` also results in `NaN`, and the renderer typically draws these pixels as black. To make matters worse, compilers often won't warn you about this potential problem, making the bug difficult to trace in a complex shader.
+## <span style="color:orange;">The error and the fix</span>
 
-### Visualizing the Error and the Fix
+Left side (red) runs the math directly. Right side (green) wraps the input in `abs()`.
 
-The following demos show the problem in action. The left side (red) performs the math naively. The right side (green) uses `abs()` to prevent errors.
+**1. `y = sqrt(sin(x))`** (gaps appear wherever `sin(x)` goes negative)
 
-**1. The `sqrt()` Domain Error**
-
-Graphing `y = sqrt(sin(x))`. The gaps on the left show where `sin(x)` is negative and the math fails.
 <div align="center">
-
-<iframe width="640" height="360" frameborder="0" src="https://www.shadertoy.com/embed/W3yXWc?gui=true&t=10&paused=true&muted=false" allowfullscreen></iframe>
-
+<iframe width="640" height="360" frameborder="0" src="[https://www.shadertoy.com/embed/W3yXWc?gui=true&t=10&paused=true&muted=false](https://www.shadertoy.com/embed/W3yXWc?gui=true&t=10&paused=true&muted=false)" allowfullscreen></iframe>
 </div>
 
-**2. The `pow()` Domain Error**
+**2. `y = pow(sin(x), 2.5)`**
 
-Graphing `y = pow(sin(x), 2.5)`. The same issue occurs, breaking the function where the base is negative.
 <div align="center">
-
-<iframe width="640" height="360" frameborder="0" src="https://www.shadertoy.com/embed/33GSDc?gui=true&t=10&paused=true&muted=false" allowfullscreen></iframe>
+<iframe width="640" height="360" frameborder="0" src="[https://www.shadertoy.com/embed/33GSDc?gui=true&t=10&paused=true&muted=false](https://www.shadertoy.com/embed/33GSDc?gui=true&t=10&paused=true&muted=false)" allowfullscreen></iframe>
 </div>
-<br>
-*<small>Note: If a shader appears broken, try refreshing the page as Shadertoy can sometimes be unstable.</small>*
 
-This variance across platforms, which can depend on the GPU hardware or its drivers, is a key reason to handle these edge cases proactively with `abs()` or other methods, as the output is not guaranteed. For example, while most desktop GPUs produce clean gaps, some GPUs (like on an iPhone 6s in the example below) handle the error differently. Notice how the `sqrt()` error is avoided entirely, but the `pow()` error still renders artifacts—not as empty gaps, but this time as large black columns!
+<small><em>Note: if a ShaderToy embed looks blank, try refreshing the page.</em></small>
+
+Because the result is undefined, different GPUs fail in different ways. Desktop GPUs usually leave clean gaps. On an iPhone 6s, `sqrt()` silently hides the gap while `pow()` renders solid black columns across the frame:
 
 <div align="center" style="display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;">
     <img src="/images/iphone6s_1.jpg" width="48%" alt="iPhone 6s screenshot of sqrt shader without gaps">
     <img src="/images/iphone6s_2.jpg" width="48%" alt="iPhone 6s screenshot of pow shader with black columns">
 </div>
-<center>
-*<small>Screenshot from an iPhone 6s: in contrast to modern desktop GPUs, this older mobile hardware appears to fill the gaps in the `sqrt` example, yet produces distinct vertical artifacts for the `pow` function.</small>*
-</center>
+<div align="center">
+<small><em>iPhone 6s output: no visible gap on <code>sqrt</code>, vertical black columns on <code>pow</code>.</em></small>
+</div>
 
-### The Technical Reality Behind the Error
+## <span style="color:orange;">Why it breaks, and when abs() lies</span>
 
-Using `abs()` fixes the black pixels, but it's crucial to understand *why* the failure occurs to write better code.
+GPUs typically implement `pow(x, y)` as `exp2(y * log2(x))` [1, 2]. Pass a negative base into `log2(x)` and the hardware produces `NaN`, even if the exponent is an integer.
 
-GPUs don't calculate powers through repeated multiplication. For performance, they use the mathematical identity: **`pow(x, y) = exp2(y * log2(x))`**(see ref). The failure point is `log2(x)`. The logarithm of a negative number is undefined in the real number system. Therefore, any negative `x` passed to `pow()` causes the internal calculation to fail and produce a `NaN`.
+Slapping `abs()` on everything stops the black pixels, but it can introduce silent math bugs. Take `(-2)^3`:
 
-While `abs()` prevents `NaN`s, it can introduce silent mathematical bugs. Consider `(-2)³`, which should be `-8`.
+* `pow(-2.0, 3.0)` is undefined under the `log2`/`exp2` path.
+* `pow(abs(-2.0), 3.0)` returns `8.0` instead of `-8.0`, flipping lighting or procedural shapes.
 
-- `pow(-2.0, 3.0)` might fail due to the `log/exp` implementation.
-- `pow(abs(-2.0), 3.0)` will incorrectly return `8`.
-
-This error can invert lighting or break procedural patterns. When you need to preserve the sign for odd integer powers, the correct pattern is:
+When you need to preserve the sign for odd powers, keep it branchless:
 
 ```glsl
 float result = pow(abs(x), y) * sign(x);
 ```
 
-A conditional check like `if (x >= 0.0)` might seem safe, but it's a performance trap. Branches cause 'thread divergence' on GPUs, hurting the parallelism that makes them fast. Branchless functions like `abs()`, `max()`, and `sign()` are far more efficient  (see: [theorangeduck](https://theorangeduck.com/page/avoiding-shader-conditionals), See: [3](https://gpuopen.com/download/GDC2017-Advanced-Shader-Programming-On-GCN.pdf)). 
-Writing robust shader code means handling these cases smartly. For integer powers, explicit multiplication like `x*x` is always better than `pow(x, 2.0)` [1,2]. It's faster and avoids the log/exp path entirely. To prevent floating-point errors from creating negative inputs later, proactively clamp values with `max(value, 0.0)` or `saturate(value)`, especially after operations like `dot()`.
-Finally, use `abs()` with care. It's a tool for getting a magnitude, not a universal patch. If you need to preserve a negative sign with an odd power, the `sign(x) * pow(abs(x), y)` pattern is the mathematically correct approach.
+Avoid guarding with `if (x >= 0.0)` in hot paths, since branches cause thread divergence across GPU warps ([theorangeduck](https://theorangeduck.com/page/avoiding-shader-conditionals), [3]). In practice, three habits cover almost every case:
 
-### References
+* Use `x * x` instead of `pow(x, 2.0)` for small integer powers. It is faster and skips `log2`/`exp2` completely [1, 2].
+* Clamp inputs with `max(v, 0.0)` right after operations like `dot()` where floating point drift can dip below zero.
+* Use `pow(abs(x), y) * sign(x)` whenever the sign matters.
 
-[1] [Khronos Forums Discussion: "Pow(x, 2) different then x*x?"](https://community.khronos.org/t/pow-x-2-different-then-x-x/70839/3)
+## <span style="color:orange;">References</span>
 
-[2] [Register pressure in AMD CDNA2™ GPUs](https://gpuopen.com/learn/amd-lab-notes/amd-lab-notes-register-pressure-readme/)
+[1] [Khronos Forums: "Pow(x, 2) different then x*x?"](https://community.khronos.org/t/pow-x-2-different-then-x-x/70839/3)
 
-[3] [ADVANCED SHADER PROGRAMMING ON GCN](https://gpuopen.com/download/GDC2017-Advanced-Shader-Programming-On-GCN.pdf) 
+[2] [Register pressure in AMD CDNA2 GPUs](https://gpuopen.com/learn/amd-lab-notes/amd-lab-notes-register-pressure-readme/)
+
+[3] [Advanced Shader Programming on GCN](https://gpuopen.com/download/GDC2017-Advanced-Shader-Programming-On-GCN.pdf)

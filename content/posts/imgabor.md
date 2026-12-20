@@ -1,12 +1,12 @@
 +++
-title = "Gabor Patches on the Texture!"
+title = "Gabor Patches on a Face Texture"
 date = "2023-10-16"
+
 [taxonomies]
-tags=["image","shader","gabor","face","vision"]
+tags = ["gabor", "shaders", "face", "vision", "perception"]
 +++
 
-Below is a video featuring the outcome of my experiment. Take a close look and tell me, do you perceive the face in the image more in the horizontal or vertical orientation of the Gabor patches?
-
+Watch the clip below and notice which Gabor orientation makes the face pop out more clearly: horizontal or vertical?
 
 <div align="center">
 
@@ -14,21 +14,14 @@ Below is a video featuring the outcome of my experiment. Take a close look and t
 
 </div>
 
+When the Gabor patches align horizontally, the face is much easier to read than when they run vertically.
 
-If you've been following my previous posts, you're already familiar with the concept of Gabor patches and how they're a fantastic tool for understanding various aspects of visual perception. What's particularly intriguing is how these patches can alter our perception of orientation.
+This matches [Dakin and Watt (2009)](https://pubmed.ncbi.nlm.nih.gov/19757911/), who argued that human face recognition leans heavily on horizontal spatial structure. Eyes, eyebrows, nose shadow, and mouth stack into horizontal bands, which they compared to a "facial bar code." Disrupting those horizontal bands (or inverting the face) hurts recognition far more than losing vertical detail.
 
-findings of [Dakin and Watt (2009)](https://pubmed.ncbi.nlm.nih.gov/19757911/) and others(there are a lot of papers about that issue), our perception of faces is significantly influenced by horizontal information compared to vertical. Some call this as [radial bias](https://royalsocietypublishing.org/doi/10.1098/rspb.2023.1118#:~:text=The%20radial%20bias%20may%20modulate,the%20individual%20differences%20we%20observe.)
+## <span style="color:orange;">Shader demo</span>
 
-Building on this intriguing concept, Dakin and Watt's study delves even deeper into our visual system's preference for horizontal features in faces. They introduced the idea of facial 'bar codes,' unique clusters of horizontal lines, akin to commercial bar codes, that our brains use for quick and efficient face recognition. This theory elegantly explains why we're so adept at recognizing faces under various conditions and why certain transformations, like inverting a face, make recognition remarkably challenging. It's a compelling reminder of how our visual system has fine-tuned itself over millennia, optimizing certain perceptual shortcuts for survival.
+Note: this shader is heavy on the GPU, and small parameter changes can shift the output dramatically.
 
-In a nutshell, when the Gabor patches are aligned horizontally, we're likely to perceive the face more clearly. This phenomenon ties back to how our brains process faces, giving preferential treatment to horizontal features. It's all about how the human visual system has evolved to prioritize certain spatial frequencies and orientations, especially when it comes to recognizing faces - one of the most crucial visual tasks we perform.
-
-But hey, don't just take my word for it! Dive into the research, play around with the code, and explore the captivating realm of Gabor patches and visual perception. Who knows what other secrets are waiting to be uncovered?
-
-
-Note: This code is computationally intensive, so only run it if you're confident in your GPU's capabilities. Also, please be cautious when adjusting the numbers—small changes can have big impacts!"
 <div align="center">
-
 <iframe width="420" height="360" frameborder="0" src="https://www.shadertoy.com/embed/Dd3fRB?gui=true&t=10&paused=true&muted=false" allowfullscreen></iframe>
-
 </div>
