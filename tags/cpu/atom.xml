@@ -1,0 +1,93 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+    <title>altunenes - cpu</title>
+    <subtitle>personal blog</subtitle>
+    <link rel="self" type="application/atom+xml" href="https://altunenes.github.io/tags/cpu/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://altunenes.github.io/"/>
+    <generator uri="https://www.getzola.org/">Zola</generator>
+    <updated>2025-08-09T00:00:00+00:00</updated>
+    <id>https://altunenes.github.io/tags/cpu/atom.xml</id>
+    <entry xml:lang="en">
+        <title>Randomness: CPU &amp; GPU</title>
+        <published>2025-08-09T00:00:00+00:00</published>
+        <updated>2025-08-09T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://altunenes.github.io/posts/random/"/>
+        <id>https://altunenes.github.io/posts/random/</id>
+        
+        <content type="html" xml:base="https://altunenes.github.io/posts/random/">&lt;p&gt;Random number generators on CPUs usually keep an internal state and update it on every call. That breaks down on GPUs, where thousands of threads need numbers at the same time. Sharing and synchronizing one mutable state across all of them would erase the parallelism you wanted in the first place.&lt;/p&gt;
+&lt;p&gt;GPUs handle this by going stateless. Instead of mutating shared state, each thread hashes its own unique inputs (like pixel coordinates &lt;code&gt;gl_FragCoord.xy&lt;/code&gt; and time &lt;code&gt;iTime&lt;/code&gt; in ShaderToy) directly into a pseudorandom float:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #BFBDB6; background-color: #0D1017;&quot; &gt;&lt;code data-lang=&quot;glsl&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FF8F40;&quot;&gt;float&lt;/span&gt;&lt;span style=&quot;color: #FFB454;&quot;&gt; hash&lt;/span&gt;&lt;span&gt;(vec2 &lt;/span&gt;&lt;span style=&quot;color: #D2A6FF;&quot;&gt;p&lt;/span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;,&lt;/span&gt;&lt;span style=&quot;color: #FF8F40;&quot;&gt; float&lt;/span&gt;&lt;span style=&quot;color: #D2A6FF;&quot;&gt; t&lt;/span&gt;&lt;span&gt;) {&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;    vec2 p_with_time &lt;/span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;=&lt;/span&gt;&lt;span&gt; p &lt;/span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;+&lt;/span&gt;&lt;span style=&quot;color: #FFB454;&quot;&gt; vec2&lt;/span&gt;&lt;span&gt;(t)&lt;/span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FF8F40;&quot;&gt;    return&lt;/span&gt;&lt;span style=&quot;color: #FFB454;&quot;&gt; fract&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #FFB454;&quot;&gt;sin&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #FFB454;&quot;&gt;dot&lt;/span&gt;&lt;span&gt;(p_with_time&lt;/span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;,&lt;/span&gt;&lt;span style=&quot;color: #FFB454;&quot;&gt; vec2&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #D2A6FF;&quot;&gt;12.9898&lt;/span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;,&lt;/span&gt;&lt;span style=&quot;color: #D2A6FF;&quot;&gt; 78.233&lt;/span&gt;&lt;span&gt;)))&lt;/span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #D2A6FF;&quot;&gt; 43758.5453&lt;/span&gt;&lt;span&gt;)&lt;/span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;}&lt;/span&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;/span&gt;
+&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FF8F40;&quot;&gt;float&lt;/span&gt;&lt;span&gt; randomValue &lt;/span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #FFB454;&quot;&gt; hash&lt;/span&gt;&lt;span&gt;(gl_FragCoord.xy&lt;/span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;,&lt;/span&gt;&lt;span&gt; iTime)&lt;/span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;This &lt;code&gt;sin&lt;/code&gt; hash is fine for quick visual noise, though &lt;code&gt;sin&lt;/code&gt; precision varies across GPU hardware and starts showing artifacts at large inputs (integer hashes like PCG or xxHash are safer when quality matters). Production scientific libraries use the same stateless principle with stronger counter-based hashes to produce uncorrelated streams in parallel (Salmon et al., 2011).&lt;/p&gt;
+&lt;h2 id=&quot;the-real-bottleneck&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;The real bottleneck&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;Even with a parallel algorithm, the GPU is not automatically faster. Benchmarks show a crossover point around 10,000 numbers: below that, kernel launch overhead usually makes a modern CPU faster (Askar et al., 2021).&lt;/p&gt;
+&lt;p&gt;Above that point, the bottleneck shifts to memory transfer. If you generate random numbers on the GPU and copy them back to the CPU, the transfer often dominates the runtime. One study measured data movement taking an average of seven times longer than the generation itself (Gregg &amp;amp; Hazelwood, 2011). The rule is simple: generate your random numbers on the same device that consumes them.&lt;/p&gt;
+&lt;h2 id=&quot;references&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;References&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;Askar, T., Shukirgaliyev, B., Lukac, M., &amp;amp; Abdikamalov, E. (2021). Evaluation of Pseudo-Random Number Generation on GPU Cards. &lt;em&gt;Computation&lt;/em&gt;, 9(12), 142.&lt;/p&gt;
+&lt;p&gt;Gregg, C., &amp;amp; Hazelwood, K. M. (2011). Where is the data? Why you cannot debate CPU vs. GPU performance without the answer. &lt;em&gt;IEEE ISPASS&lt;/em&gt;, 134-144.&lt;/p&gt;
+&lt;p&gt;Salmon, J. K., Moraes, M. A., Dror, R. O., &amp;amp; Shaw, D. E. (2011). Parallel random numbers: As easy as 1, 2, 3. &lt;em&gt;SC &#39;11&lt;/em&gt;, 1-12.&lt;/p&gt;
+</content>
+        
+    </entry>
+    <entry xml:lang="en">
+        <title>GStreamer Parallel Video Processing: Worker Count vs Batch Size</title>
+        <published>2025-06-30T00:00:00+00:00</published>
+        <updated>2025-06-30T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://altunenes.github.io/posts/cpu/"/>
+        <id>https://altunenes.github.io/posts/cpu/</id>
+        
+        <content type="html" xml:base="https://altunenes.github.io/posts/cpu/">&lt;p&gt;Throwing more worker threads at a video pipeline does not always make it faster. In this benchmark on an M3 MacBook Air, jumping from 4 workers to 6 actually made processing &lt;strong&gt;slower&lt;/strong&gt; (7.4s to 8.8s), and 8 workers barely beat 4 (7.2s) while cutting efficiency in half.&lt;/p&gt;
+&lt;p&gt;This came out of an earlier &lt;a rel=&quot;external&quot; href=&quot;https://discourse.gstreamer.org/t/optimizing-video-frame-processing-with-gstreamer-gpu-acceleration-and-parallel-processing/4190&quot;&gt;GStreamer Discourse thread&lt;/a&gt; on parallel frame processing. Full code is on &lt;a rel=&quot;external&quot; href=&quot;https://github.com/altunenes/gstreamer-parallelism-study&quot;&gt;GitHub&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;test-setup&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Test setup&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;To measure pure CPU scaling without disk or decoder I/O getting in the way, the program runs in two phases:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;Decode:&lt;/strong&gt; GStreamer sequentially decodes a 60 second Big Buck Bunny clip (1440 frames, 1.26 GB total) into RAM.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Process:&lt;/strong&gt; The main thread groups frames into fixed batches (4, 10, or 20 frames) and sends them over &lt;code&gt;crossbeam&lt;/code&gt; channels to a &lt;code&gt;std::thread&lt;/code&gt; pool. Each worker runs a heavy synthetic CPU load (matrix multiplication plus recursive Fibonacci).&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;I used &lt;code&gt;std::thread&lt;/code&gt; with &lt;code&gt;crossbeam&lt;/code&gt; instead of async/await because the load is purely CPU bound. Blocking threads inside an async runtime would just add scheduler noise to the numbers.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Hardware:&lt;/strong&gt; MacBook Air M3, 16 GB RAM (1.26 GB frame buffer fits with plenty of headroom)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Workload:&lt;/strong&gt; 1440 frames, batch sizes of 4 (360 batches), 10 (144 batches), and 20 (72 batches)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;results&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Results&lt;/span&gt;&lt;/h2&gt;
+&lt;h3 id=&quot;worker-count-at-each-count-s-best-batch-size&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Worker count (at each count&#39;s best batch size)&lt;/span&gt;&lt;/h3&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Workers&lt;/th&gt;&lt;th&gt;Total Time&lt;/th&gt;&lt;th&gt;Avg Frame Time&lt;/th&gt;&lt;th&gt;Speedup&lt;/th&gt;&lt;th&gt;Efficiency&lt;/th&gt;&lt;th&gt;Best Batch&lt;/th&gt;&lt;th&gt;Contention&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;21.8s&lt;/td&gt;&lt;td&gt;14.4ms&lt;/td&gt;&lt;td&gt;1.00x&lt;/td&gt;&lt;td&gt;100%&lt;/td&gt;&lt;td&gt;N/A&lt;/td&gt;&lt;td&gt;-&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;11.3s&lt;/td&gt;&lt;td&gt;15.1ms&lt;/td&gt;&lt;td&gt;1.94x&lt;/td&gt;&lt;td&gt;97%&lt;/td&gt;&lt;td&gt;10&lt;/td&gt;&lt;td&gt;Low&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;4&lt;/td&gt;&lt;td&gt;7.4s&lt;/td&gt;&lt;td&gt;19.9ms&lt;/td&gt;&lt;td&gt;2.96x&lt;/td&gt;&lt;td&gt;74%&lt;/td&gt;&lt;td&gt;10&lt;/td&gt;&lt;td&gt;Medium&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;6&lt;/td&gt;&lt;td&gt;8.8s&lt;/td&gt;&lt;td&gt;35.7ms&lt;/td&gt;&lt;td&gt;2.48x&lt;/td&gt;&lt;td&gt;41%&lt;/td&gt;&lt;td&gt;20&lt;/td&gt;&lt;td&gt;Medium&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;8&lt;/td&gt;&lt;td&gt;7.2s&lt;/td&gt;&lt;td&gt;39.0ms&lt;/td&gt;&lt;td&gt;3.02x&lt;/td&gt;&lt;td&gt;38%&lt;/td&gt;&lt;td&gt;20&lt;/td&gt;&lt;td&gt;Medium&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h3 id=&quot;total-time-by-worker-count-and-batch-size&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Total time by worker count and batch size&lt;/span&gt;&lt;/h3&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Workers&lt;/th&gt;&lt;th&gt;Batch 4&lt;/th&gt;&lt;th&gt;Batch 10&lt;/th&gt;&lt;th&gt;Batch 20&lt;/th&gt;&lt;th&gt;Optimal&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;22.02s&lt;/td&gt;&lt;td&gt;21.80s&lt;/td&gt;&lt;td&gt;21.99s&lt;/td&gt;&lt;td&gt;Any&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;11.74s&lt;/td&gt;&lt;td&gt;&lt;strong&gt;11.25s&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;12.05s&lt;/td&gt;&lt;td&gt;10&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;4&lt;/td&gt;&lt;td&gt;9.71s&lt;/td&gt;&lt;td&gt;&lt;strong&gt;7.37s&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;9.39s&lt;/td&gt;&lt;td&gt;10&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;6&lt;/td&gt;&lt;td&gt;9.22s&lt;/td&gt;&lt;td&gt;8.93s&lt;/td&gt;&lt;td&gt;&lt;strong&gt;8.77s&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;20&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;8&lt;/td&gt;&lt;td&gt;8.14s&lt;/td&gt;&lt;td&gt;7.22s&lt;/td&gt;&lt;td&gt;&lt;strong&gt;7.19s&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;20&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h2 id=&quot;what-happened&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;What happened&lt;/span&gt;&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;4 workers is the sweet spot here:&lt;/strong&gt; Scaling holds up through 4 workers (7.4s, 74% efficiency, 19.9ms per frame). At 6 workers, average frame time jumps to 35.7ms and total time regresses to 8.8s as threads contend for cache and memory bandwidth. Going to 8 workers claws back the time (7.2s), but only by burning twice the threads for a 0.2s gain.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Batch size matters as much as thread count:&lt;/strong&gt; On 1 worker, batch size barely moves the needle (21.8s to 22.0s), proving the swings are purely parallel coordination overhead. On 4 workers, picking batch size 4 instead of 10 cost over 30% in total runtime (9.71s vs 7.37s).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;More workers need bigger batches:&lt;/strong&gt; Pools of 2 to 4 workers peaked at batch size 10 (enough chunks for load balancing without excessive channel traffic). Pools of 6 to 8 workers needed batch size 20 to cut synchronization overhead and keep cache locality.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;These exact numbers belong to an M3 Air and this synthetic workload, so real video filters will land on different sweet spots. The useful rule is that worker count and batch size interact enough to swing throughput by 30%+, so tuning one without the other leaves performance on the table.&lt;/p&gt;
+</content>
+        
+    </entry>
+</feed>

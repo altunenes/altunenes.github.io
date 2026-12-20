@@ -1,0 +1,124 @@
+<!doctype html><html lang=en><head><meta charset=UTF-8><meta content="IE=edge" http-equiv=X-UA-Compatible><meta content="width=device-width,initial-scale=1.0" name=viewport><script>window.siteIsCanonicalHost = location.hostname === "altunenes.github.io";
+        if (!window.siteIsCanonicalHost) {
+            // This is a copy, not the original: ask crawlers to index the canonical URL instead.
+            var robotsMeta = document.createElement('meta');
+            robotsMeta.name = 'robots';
+            robotsMeta.content = 'noindex, nofollow';
+            document.head.appendChild(robotsMeta);
+        }</script><link href=https://altunenes.github.io/posts/gauss/ rel=canonical><title>
+         Gaussian Splats with Simple Linear Iterative Clustering
+        
+    </title><meta content="Gaussian Splats with Simple Linear Iterative Clustering" property=og:title><meta content="personal blog" property=og:description><meta content="personal blog" name=description><link href=/icon/favicon.png rel=icon type=image/png><link href=https://altunenes.github.io/fonts.css rel=stylesheet><link href=https://altunenes.github.io/atom.xml rel=alternate title=altunenes type=application/atom+xml><link href=https://altunenes.github.io/theme/light.css rel=stylesheet><link href=https://altunenes.github.io/theme/dark.css id=darkModeStyle rel=stylesheet><script src=https://altunenes.github.io/js/themetoggle.js></script><script>setTheme(getSavedTheme());</script><link href=https://altunenes.github.io/main.css media=screen rel=stylesheet><script>if (window.siteIsCanonicalHost) {
+                var cfBeacon = document.createElement('script');
+                cfBeacon.defer = true;
+                cfBeacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+                cfBeacon.setAttribute('data-cf-beacon', '{"token": "37a0f981a37240aea00b781e300bc6c0"}');
+                document.head.appendChild(cfBeacon);
+            }</script></head><script>// Function to set the theme
+        function setTheme(theme) {
+            document.documentElement.className = theme;
+            localStorage.setItem('theme', theme);
+        }
+
+        // Function to get the saved theme
+        function getSavedTheme() {
+            return localStorage.getItem('theme') || 'light';
+        }
+
+        // Set the theme on page load
+        document.addEventListener('DOMContentLoaded', (event) => {
+            setTheme(getSavedTheme());
+        });</script><body><div class=content><header><div class=main><a href=https://altunenes.github.io/>altunenes</a><div class=socials><a class=social href=https://twitter.com/emportent rel=me> <img alt=x src=https://altunenes.github.io/social_icons/x.svg> </a><a class=social href=https://github.com/altunenes rel=me> <img alt=github src=https://altunenes.github.io/social_icons/github.svg> </a><a href="https://scholar.google.com/citations?user=_OtEw5oAAAAJ&hl" class=social rel=me> <img alt=scholar src=https://altunenes.github.io/social_icons/googlescholar.svg> </a><a class=social href=https://www.linkedin.com/in/enes-altun-0a3076167 rel=me> <img alt=linkedin src=https://altunenes.github.io/social_icons/linkedin.svg> </a><a class=social href=https://www.instagram.com/altunanes/ rel=me> <img alt=instagram src=https://altunenes.github.io/social_icons/instagram.svg> </a><a class=social href=https://orcid.org/0000-0002-6478-6909 rel=me> <img alt=orcid src=https://altunenes.github.io/social_icons/orcid.svg> </a><a class=social href=https://www.shadertoy.com/user/altunenes rel=me> <img alt=shadertoy src=https://altunenes.github.io/social_icons/shadertoy.svg> </a><a class=social href=https://bsky.app/profile/altunenes.bsky.social rel=me> <img alt=bluesky src=https://altunenes.github.io/social_icons/bluesky.svg> </a></div></div><nav><a href=https://altunenes.github.io/posts style=margin-left:.7em>/posts</a><a href=https://altunenes.github.io/about style=margin-left:.7em>/about</a><a href=https://altunenes.github.io/tags style=margin-left:.7em>/tags</a><a href=https://altunenes.github.io/CV style=margin-left:.7em>/CV</a><button aria-label="Toggle dark mode" id=dark-mode-toggle onclick=toggleTheme();><img alt="Light mode" id=sun-icon src=https://altunenes.github.io/feather/sun.svg> <img alt="Dark mode" id=moon-icon src=https://altunenes.github.io/feather/moon.svg></button></nav></header><script>function toggleTheme() {
+    const html = document.documentElement;
+    const currentTheme = html.classList.contains('dark') ? 'dark' : 'light';
+    const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+    
+    html.classList.remove(currentTheme);
+    html.classList.add(newTheme);
+    
+    localStorage.setItem('theme', newTheme);
+    updateThemeToggleIcons();
+}
+
+function updateThemeToggleIcons() {
+    const sunIcon = document.getElementById('sun-icon');
+    const moonIcon = document.getElementById('moon-icon');
+    const isDarkMode = document.documentElement.classList.contains('dark');
+    
+    sunIcon.style.display = isDarkMode ? 'none' : 'inline';
+    moonIcon.style.display = isDarkMode ? 'inline' : 'none';
+}
+
+// Set initial theme
+const savedTheme = localStorage.getItem('theme') || 'light';
+document.documentElement.classList.add(savedTheme);
+updateThemeToggleIcons();</script><main><article><div class=title><div class=page-header>Gaussian Splats with Simple Linear Iterative Clustering<span class=primary-color style=font-size:1.6em>.</span></div><div class=meta>Posted on <time>2024-04-19</time></div></div><h1>Table of Contents</h1><ul><li><a href=https://altunenes.github.io/posts/gauss/#core-python-pipeline>Core Python pipeline</a></ul><section class=body><p>Some ShaderToy shaders recreate full photographs in pure GLSL with no external textures. I wanted a fast pipeline that turns any image into packed Gaussian splat data I can paste straight into a shader, without hand placing shapes.<p>The whole pipeline runs in about 15 seconds on a free CPU only Google Colab:<ol><li><strong>Quantize colors with KMeans</strong>, then cluster pixels by color and spatial proximity using <a href=https://www.epfl.ch/labs/ivrl/research/slic-superpixels/ rel=external>SLIC superpixels</a>. Lower compactness gives longer, more brushlike splats.<li><strong>Fit orientation with PCA</strong> on each segment's coordinates (<code>arctan2</code> on the first principal component) so every splat aligns with the shape it covers.<li><strong>Pack position, size, angle, and RGB</strong> into three 32-bit <code>uint</code>s per splat and print a GLSL array.</ol><p>Here is the result on a 512x512 Lena image (hit play for the animation):<div align=center><iframe src="https://www.shadertoy.com/embed/4cVGWt?gui=true&t=10&paused=true&muted=false" allowfullscreen frameborder=0 height=280 width=640></iframe></div><p>If you want faster rendering with a GUI, I also wrote a <a href=https://github.com/altunenes/rusty_art/blob/master/src/gaussiansplat.rs rel=external>Rust renderer</a> for the same packed format.<h2 id=core-python-pipeline><span style=color:orange>Core Python pipeline</span></h2><pre class=giallo style=color:#bfbdb6;background-color:#0d1017><code data-lang=python><span class=giallo-l><span style=color:#ff8f40>import</span><span> numpy</span><span style=color:#ff8f40> as</span><span> np</span></span>
+<span class=giallo-l><span style=color:#ff8f40>from</span><span style=color:#95e6cb> PIL</span><span style=color:#ff8f40> import</span><span> Image</span></span>
+<span class=giallo-l><span style=color:#ff8f40>from</span><span> skimage</span><span style=color:#bfbdb6b3>.</span><span>segmentation</span><span style=color:#ff8f40> import</span><span> slic</span></span>
+<span class=giallo-l><span style=color:#ff8f40>from</span><span> sklearn</span><span style=color:#bfbdb6b3>.</span><span>cluster</span><span style=color:#ff8f40> import</span><span> KMeans</span></span>
+<span class=giallo-l><span style=color:#ff8f40>from</span><span> sklearn</span><span style=color:#bfbdb6b3>.</span><span>decomposition</span><span style=color:#ff8f40> import</span><span style=color:#95e6cb> PCA</span></span>
+<span class=giallo-l></span>
+<span class=giallo-l><span style=color:#ff8f40>def</span><span style=color:#ffb454> clamp</span><span>(</span><span style=color:#d2a6ff>value</span><span style=color:#bfbdb6b3>,</span><span style=color:#d2a6ff> max_value</span><span>):</span></span>
+<span class=giallo-l><span style=color:#ff8f40>    return</span><span style=color:#39bae6> int</span><span>(</span><span style=color:#f07178>max</span><span>(</span><span style=color:#d2a6ff>0</span><span style=color:#bfbdb6b3>,</span><span style=color:#f07178> min</span><span>(value</span><span style=color:#bfbdb6b3>,</span><span> max_value)))</span></span>
+<span class=giallo-l></span>
+<span class=giallo-l><span style=color:#ff8f40>def</span><span style=color:#ffb454> pack_data</span><span>(</span><span style=color:#d2a6ff>x</span><span style=color:#bfbdb6b3>,</span><span style=color:#d2a6ff> y</span><span style=color:#bfbdb6b3>,</span><span style=color:#d2a6ff> w</span><span style=color:#bfbdb6b3>,</span><span style=color:#d2a6ff> h</span><span style=color:#bfbdb6b3>,</span><span style=color:#d2a6ff> a</span><span style=color:#bfbdb6b3>,</span><span style=color:#d2a6ff> r</span><span style=color:#bfbdb6b3>,</span><span style=color:#d2a6ff> g</span><span style=color:#bfbdb6b3>,</span><span style=color:#d2a6ff> b</span><span>):</span></span>
+<span class=giallo-l><span>    x</span><span style=color:#bfbdb6b3>,</span><span> y</span><span style=color:#f29668> =</span><span style=color:#ffb454> clamp</span><span>(x</span><span style=color:#bfbdb6b3>,</span><span style=color:#d2a6ff> 511</span><span>)</span><span style=color:#bfbdb6b3>,</span><span style=color:#ffb454> clamp</span><span>(y</span><span style=color:#bfbdb6b3>,</span><span style=color:#d2a6ff> 511</span><span>)</span></span>
+<span class=giallo-l><span>    w</span><span style=color:#bfbdb6b3>,</span><span> h</span><span style=color:#bfbdb6b3>,</span><span> a</span><span style=color:#f29668> =</span><span style=color:#ffb454> clamp</span><span>(w</span><span style=color:#bfbdb6b3>,</span><span style=color:#d2a6ff> 255</span><span>)</span><span style=color:#bfbdb6b3>,</span><span style=color:#ffb454> clamp</span><span>(h</span><span style=color:#bfbdb6b3>,</span><span style=color:#d2a6ff> 255</span><span>)</span><span style=color:#bfbdb6b3>,</span><span style=color:#ffb454> clamp</span><span>(a</span><span style=color:#bfbdb6b3>,</span><span style=color:#d2a6ff> 255</span><span>)</span></span>
+<span class=giallo-l><span>    r</span><span style=color:#bfbdb6b3>,</span><span> g</span><span style=color:#bfbdb6b3>,</span><span> b</span><span style=color:#f29668> =</span><span style=color:#ffb454> clamp</span><span>(r</span><span style=color:#bfbdb6b3>,</span><span style=color:#d2a6ff> 255</span><span>)</span><span style=color:#bfbdb6b3>,</span><span style=color:#ffb454> clamp</span><span>(g</span><span style=color:#bfbdb6b3>,</span><span style=color:#d2a6ff> 255</span><span>)</span><span style=color:#bfbdb6b3>,</span><span style=color:#ffb454> clamp</span><span>(b</span><span style=color:#bfbdb6b3>,</span><span style=color:#d2a6ff> 255</span><span>)</span></span>
+<span class=giallo-l></span>
+<span class=giallo-l><span>    xy</span><span style=color:#f29668> =</span><span> (x</span><span style=color:#f29668> &lt;&lt;</span><span style=color:#d2a6ff> 23</span><span>)</span><span style=color:#f29668> |</span><span> (y</span><span style=color:#f29668> &lt;&lt;</span><span style=color:#d2a6ff> 14</span><span>)</span></span>
+<span class=giallo-l><span>    whag</span><span style=color:#f29668> =</span><span> (w</span><span style=color:#f29668> &lt;&lt;</span><span style=color:#d2a6ff> 24</span><span>)</span><span style=color:#f29668> |</span><span> (h</span><span style=color:#f29668> &lt;&lt;</span><span style=color:#d2a6ff> 16</span><span>)</span><span style=color:#f29668> |</span><span> (a</span><span style=color:#f29668> &lt;&lt;</span><span style=color:#d2a6ff> 8</span><span>)</span><span style=color:#f29668> |</span><span> g</span></span>
+<span class=giallo-l><span>    rgb</span><span style=color:#f29668> =</span><span> (r</span><span style=color:#f29668> &lt;&lt;</span><span style=color:#d2a6ff> 16</span><span>)</span><span style=color:#f29668> |</span><span> g</span><span style=color:#f29668> |</span><span> (b</span><span style=color:#f29668> &lt;&lt;</span><span style=color:#d2a6ff> 8</span><span>)</span></span>
+<span class=giallo-l><span style=color:#ff8f40>    return</span><span> (xy</span><span style=color:#bfbdb6b3>,</span><span> whag</span><span style=color:#bfbdb6b3>,</span><span> rgb)</span></span>
+<span class=giallo-l></span>
+<span class=giallo-l><span>img</span><span style=color:#f29668> =</span><span> np</span><span style=color:#bfbdb6b3>.</span><span style=color:#ffb454>array</span><span>(Image</span><span style=color:#bfbdb6b3>.</span><span style=color:#ffb454>open</span><span>(</span><span style=color:#aad94c>"input.png"</span><span>)</span><span style=color:#bfbdb6b3>.</span><span style=color:#ffb454>convert</span><span>(</span><span style=color:#aad94c>"RGB"</span><span>)</span><span style=color:#bfbdb6b3>.</span><span style=color:#ffb454>resize</span><span>((</span><span style=color:#d2a6ff>512</span><span style=color:#bfbdb6b3>,</span><span style=color:#d2a6ff> 512</span><span>)</span><span style=color:#bfbdb6b3>,</span><span> Image</span><span style=color:#bfbdb6b3>.</span><span style=color:#95e6cb>LANCZOS</span><span>))</span></span>
+<span class=giallo-l></span>
+<span class=giallo-l><span style=color:#5a6673;font-style:italic># Quantize colors, then cluster into superpixels</span></span>
+<span class=giallo-l><span>kmeans</span><span style=color:#f29668> =</span><span style=color:#ffb454> KMeans</span><span>(n_clusters</span><span style=color:#f29668>=</span><span style=color:#d2a6ff>30</span><span>)</span><span style=color:#bfbdb6b3>.</span><span style=color:#ffb454>fit</span><span>(img</span><span style=color:#bfbdb6b3>.</span><span style=color:#ffb454>reshape</span><span>((</span><span style=color:#f29668>-</span><span style=color:#d2a6ff>1</span><span style=color:#bfbdb6b3>,</span><span style=color:#d2a6ff> 3</span><span>)))</span></span>
+<span class=giallo-l><span>quantized</span><span style=color:#f29668> =</span><span> kmeans</span><span style=color:#bfbdb6b3>.</span><span>cluster_centers_[kmeans</span><span style=color:#bfbdb6b3>.</span><span>labels_]</span><span style=color:#bfbdb6b3>.</span><span style=color:#ffb454>reshape</span><span>(img</span><span style=color:#bfbdb6b3>.</span><span>shape)</span></span>
+<span class=giallo-l><span>segments</span><span style=color:#f29668> =</span><span style=color:#ffb454> slic</span><span>(quantized</span><span style=color:#bfbdb6b3>,</span><span> n_segments</span><span style=color:#f29668>=</span><span style=color:#d2a6ff>800</span><span style=color:#bfbdb6b3>,</span><span> compactness</span><span style=color:#f29668>=</span><span style=color:#d2a6ff>30</span><span style=color:#bfbdb6b3>,</span><span> sigma</span><span style=color:#f29668>=</span><span style=color:#d2a6ff>1</span><span>)</span></span>
+<span class=giallo-l></span>
+<span class=giallo-l><span>data</span><span style=color:#f29668> =</span><span> []</span></span>
+<span class=giallo-l><span style=color:#ff8f40>for</span><span> seg_id</span><span style=color:#ff8f40> in</span><span> np</span><span style=color:#bfbdb6b3>.</span><span style=color:#ffb454>unique</span><span>(segments)</span><span style=color:#bfbdb6b3>:</span></span>
+<span class=giallo-l><span>    mask</span><span style=color:#f29668> =</span><span> segments</span><span style=color:#f29668> ==</span><span> seg_id</span></span>
+<span class=giallo-l><span>    coords</span><span style=color:#f29668> =</span><span> np</span><span style=color:#bfbdb6b3>.</span><span style=color:#ffb454>argwhere</span><span>(mask)</span></span>
+<span class=giallo-l><span style=color:#ff8f40>    if</span><span style=color:#f07178> len</span><span>(coords)</span><span style=color:#f29668> &lt;</span><span style=color:#d2a6ff> 2</span><span style=color:#bfbdb6b3>:</span></span>
+<span class=giallo-l><span style=color:#ff8f40>        continue</span></span>
+<span class=giallo-l></span>
+<span class=giallo-l><span>    y</span><span style=color:#bfbdb6b3>,</span><span> x</span><span style=color:#f29668> =</span><span> np</span><span style=color:#bfbdb6b3>.</span><span style=color:#ffb454>mean</span><span>(coords</span><span style=color:#bfbdb6b3>,</span><span> axis</span><span style=color:#f29668>=</span><span style=color:#d2a6ff>0</span><span>)</span></span>
+<span class=giallo-l><span>    h</span><span style=color:#bfbdb6b3>,</span><span> w</span><span style=color:#f29668> =</span><span> np</span><span style=color:#bfbdb6b3>.</span><span style=color:#ffb454>ptp</span><span>(coords[</span><span style=color:#bfbdb6b3>:,</span><span style=color:#d2a6ff> 0</span><span>])</span><span style=color:#bfbdb6b3>,</span><span> np</span><span style=color:#bfbdb6b3>.</span><span style=color:#ffb454>ptp</span><span>(coords[</span><span style=color:#bfbdb6b3>:,</span><span style=color:#d2a6ff> 1</span><span>])</span></span>
+<span class=giallo-l><span>    color</span><span style=color:#f29668> =</span><span> np</span><span style=color:#bfbdb6b3>.</span><span style=color:#ffb454>mean</span><span>(img[mask]</span><span style=color:#bfbdb6b3>,</span><span> axis</span><span style=color:#f29668>=</span><span style=color:#d2a6ff>0</span><span>)</span><span style=color:#bfbdb6b3>.</span><span style=color:#ffb454>astype</span><span>(</span><span style=color:#39bae6>int</span><span>)</span></span>
+<span class=giallo-l></span>
+<span class=giallo-l><span>    pca</span><span style=color:#f29668> =</span><span style=color:#ffb454> PCA</span><span>(n_components</span><span style=color:#f29668>=</span><span style=color:#d2a6ff>2</span><span>)</span><span style=color:#bfbdb6b3>.</span><span style=color:#ffb454>fit</span><span>(coords)</span></span>
+<span class=giallo-l><span>    angle</span><span style=color:#f29668> =</span><span> np</span><span style=color:#bfbdb6b3>.</span><span style=color:#ffb454>arctan2</span><span>(pca</span><span style=color:#bfbdb6b3>.</span><span>components_[</span><span style=color:#d2a6ff>0</span><span style=color:#bfbdb6b3>,</span><span style=color:#d2a6ff> 1</span><span>]</span><span style=color:#bfbdb6b3>,</span><span> pca</span><span style=color:#bfbdb6b3>.</span><span>components_[</span><span style=color:#d2a6ff>0</span><span style=color:#bfbdb6b3>,</span><span style=color:#d2a6ff> 0</span><span>])</span><span style=color:#f29668> *</span><span> (</span><span style=color:#d2a6ff>180</span><span style=color:#f29668> /</span><span> np</span><span style=color:#bfbdb6b3>.</span><span>pi)</span></span>
+<span class=giallo-l><span>    data</span><span style=color:#bfbdb6b3>.</span><span style=color:#ffb454>extend</span><span>(</span><span style=color:#ffb454>pack_data</span><span>(x</span><span style=color:#bfbdb6b3>,</span><span> y</span><span style=color:#bfbdb6b3>,</span><span> w</span><span style=color:#bfbdb6b3>,</span><span> h</span><span style=color:#bfbdb6b3>,</span><span> angle</span><span style=color:#bfbdb6b3>,</span><span style=color:#f29668> *</span><span>color))</span></span>
+<span class=giallo-l></span>
+<span class=giallo-l><span style=color:#f07178>print</span><span>(</span><span style=color:#aad94c>"const uint data[] = uint[]("</span><span style=color:#f29668> +</span><span style=color:#aad94c> ","</span><span style=color:#bfbdb6b3>.</span><span style=color:#ffb454>join</span><span>(</span><span style=color:#ff8f40>f</span><span style=color:#aad94c>"0x</span><span style=color:#95e6cb>{</span><span>d</span><span style=color:#ff8f40>:08x</span><span style=color:#95e6cb>}</span><span style=color:#aad94c>u"</span><span style=color:#ff8f40> for</span><span> d</span><span style=color:#ff8f40> in</span><span> data)</span><span style=color:#f29668> +</span><span style=color:#aad94c> ");"</span><span>)</span></span></code></pre><p>Note: <code>pack_data</code> assumes a 512x512 input (9 bits for <code>x</code> and <code>y</code>). If you change the resolution, adjust the bit shifts to match your shader decoder.</section><div class=post-tags><nav class="nav tags"><ul class=tags><li><a href=https://altunenes.github.io/tags/shaders/>shaders</a><li><a href=https://altunenes.github.io/tags/image/>image</a><li><a href=https://altunenes.github.io/tags/ml/>ml</a><li><a href=https://altunenes.github.io/tags/rust/>rust</a></ul></nav></div><hr><div class=citation style=color:var(--text-color-secondary);margin-top:2em;font-size:.8em><p style=margin-bottom:.6em;font-size:.9em;font-weight:700>Cite:<p style=margin-bottom:.5em>Altun, E. (2024, April 19). <em>Gaussian Splats with Simple Linear Iterative Clustering</em>. Retrieved from <a href=https://altunenes.github.io/posts/gauss/>https://altunenes.github.io/posts/gauss/</a><p><small><a href=http://creativecommons.org/licenses/by/4.0/ rel=license target=_blank>CC BY 4.0</a></small></div></article></main><div class=giscus></div><script>(function () {
+        var here = document.currentScript;
+        if (window.siteIsCanonicalHost === false) return;
+
+        var el = document.createElement('script');
+        el.src = 'https://giscus.app/client.js';
+        el.async = true;
+        el.crossOrigin = 'anonymous';
+
+        
+        
+        var attrs = {
+            'data-repo': "altunenes/altunenes.github.io",
+            'data-repo-id': "R_kgDOL5NyoQ",
+            'data-category': "General",
+            'data-category-id': "DIC_kwDOL5Nyoc4CfU7n",
+            'data-mapping': "pathname",
+            'data-strict': "0",
+            'data-reactions-enabled': "1",
+            'data-emit-metadata': "0",
+            'data-input-position': "bottom",
+            'data-theme': "preferred_color_scheme",
+            'data-lang': "en"
+        };
+        Object.keys(attrs).forEach(function (k) { el.setAttribute(k, attrs[k]); });
+
+        var parent = (here && here.parentNode) || document.querySelector('.giscus') || document.body;
+        parent.appendChild(el);
+    })();</script></div>

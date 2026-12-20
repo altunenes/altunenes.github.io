@@ -1,0 +1,92 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+    <title>altunenes - gabor</title>
+    <subtitle>personal blog</subtitle>
+    <link rel="self" type="application/atom+xml" href="https://altunenes.github.io/tags/gabor/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://altunenes.github.io/"/>
+    <generator uri="https://www.getzola.org/">Zola</generator>
+    <updated>2024-12-05T00:00:00+00:00</updated>
+    <id>https://altunenes.github.io/tags/gabor/atom.xml</id>
+    <entry xml:lang="en">
+        <title>Illusory Movement of Dotted Lines, Gabor Version</title>
+        <published>2024-12-05T00:00:00+00:00</published>
+        <updated>2024-12-05T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://altunenes.github.io/posts/gabordots/"/>
+        <id>https://altunenes.github.io/posts/gabordots/</id>
+        
+        <content type="html" xml:base="https://altunenes.github.io/posts/gabordots/">&lt;p&gt;I came across the &quot;Dotted Line Motion Illusion&quot; on &lt;a rel=&quot;external&quot; href=&quot;https://michaelbach.de/ot/mot-dottedLines/index.html&quot;&gt;Michael Bach&#39;s site&lt;/a&gt;, but the standard checkerboard rectangle version barely worked for me. When I rebuilt it in ShaderToy, I noticed the rectangle scale and background color changed the strength of the illusion a lot.&lt;/p&gt;
+&lt;h2 id=&quot;plain-version&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Plain version&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;Hit play and follow the red dot. The checkered lines appear to drift (works best on a larger screen):&lt;/p&gt;
+&lt;div align=&quot;center&quot;&gt;
+&lt;iframe width=&quot;640&quot; height=&quot;450&quot; frameborder=&quot;0&quot; src=&quot;https://www.shadertoy.com/embed/XcKXRV?gui=true&amp;t=10&amp;paused=true&amp;muted=false&quot; allowfullscreen&gt;&lt;/iframe&gt;
+&lt;/div&gt;
+&lt;p&gt;The standard explanation is that black/white contrast along the line is stronger than black/grey or white/grey contrast across it, biasing the vector sum of local motion signals. That made me wonder if swapping the rectangles for Gabor patches would make the effect stronger.&lt;/p&gt;
+&lt;h2 id=&quot;gabor-version&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Gabor version&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;Track the red dot here instead. For me, this version works much better, even on a smaller screen:&lt;/p&gt;
+&lt;div align=&quot;center&quot;&gt;
+&lt;iframe width=&quot;640&quot; height=&quot;450&quot; frameborder=&quot;0&quot; src=&quot;https://www.shadertoy.com/embed/McKSRK?gui=true&amp;t=10&amp;paused=true&amp;muted=false&quot; allowfullscreen&gt;&lt;/iframe&gt;
+&lt;/div&gt;
+&lt;h2 id=&quot;reverse-effect&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Reverse effect&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;Animating the phase offset produced a surprise: follow the red dot again, and the phase motion appears to stall at a certain point.&lt;/p&gt;
+&lt;div align=&quot;center&quot;&gt;
+&lt;iframe width=&quot;640&quot; height=&quot;450&quot; frameborder=&quot;0&quot; src=&quot;https://www.shadertoy.com/embed/4fyXz3?gui=true&amp;t=10&amp;paused=true&amp;muted=false&quot; allowfullscreen&gt;&lt;/iframe&gt;
+&lt;/div&gt;
+&lt;h2 id=&quot;reference&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Reference&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;Ito, H., Anstis, S., &amp;amp; Cavanagh, P. (2009). Illusory Movement of Dotted Lines. &lt;em&gt;Perception&lt;/em&gt;, 38(9), 1405-1409. &lt;a rel=&quot;external&quot; href=&quot;https://doi.org/10.1068/p6383&quot;&gt;https://doi.org/10.1068/p6383&lt;/a&gt;&lt;/p&gt;
+</content>
+        
+    </entry>
+    <entry xml:lang="en">
+        <title>Gabor Patches on a Face Texture</title>
+        <published>2023-10-16T00:00:00+00:00</published>
+        <updated>2023-10-16T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://altunenes.github.io/posts/imgabor/"/>
+        <id>https://altunenes.github.io/posts/imgabor/</id>
+        
+        <content type="html" xml:base="https://altunenes.github.io/posts/imgabor/">&lt;p&gt;Watch the clip below and notice which Gabor orientation makes the face pop out more clearly: horizontal or vertical?&lt;/p&gt;
+&lt;div align=&quot;center&quot;&gt;
+&lt;blockquote class=&quot;twitter-tweet&quot; data-media-max-width=&quot;560&quot;&gt;&lt;p lang=&quot;en&quot; dir=&quot;ltr&quot;&gt;with different orientations of Gabors... Actually interesting, because this reminds me of research underscoring the important role of horizontal info in face perception, revealing its crucial impact on facial encoding/processing while vertical info often reduces these effects. 🙂 &lt;a href=&quot;https://t.co/mUcCwJ4SBc&quot;&gt;https://t.co/mUcCwJ4SBc&lt;/a&gt; &lt;a href=&quot;https://t.co/ghXyMWS7CO&quot;&gt;pic.twitter.com/ghXyMWS7CO&lt;/a&gt;&lt;/p&gt;&amp;mdash; enes altun (@emportent) &lt;a href=&quot;https://twitter.com/emportent/status/1713689728195690576?ref_src=twsrc%5Etfw&quot;&gt;October 15, 2023&lt;/a&gt;&lt;/blockquote&gt; &lt;script async src=&quot;https://platform.twitter.com/widgets.js&quot; charset=&quot;utf-8&quot;&gt;&lt;/script&gt;
+&lt;/div&gt;
+&lt;p&gt;When the Gabor patches align horizontally, the face is much easier to read than when they run vertically.&lt;/p&gt;
+&lt;p&gt;This matches &lt;a rel=&quot;external&quot; href=&quot;https://pubmed.ncbi.nlm.nih.gov/19757911/&quot;&gt;Dakin and Watt (2009)&lt;/a&gt;, who argued that human face recognition leans heavily on horizontal spatial structure. Eyes, eyebrows, nose shadow, and mouth stack into horizontal bands, which they compared to a &quot;facial bar code.&quot; Disrupting those horizontal bands (or inverting the face) hurts recognition far more than losing vertical detail.&lt;/p&gt;
+&lt;h2 id=&quot;shader-demo&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Shader demo&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;Note: this shader is heavy on the GPU, and small parameter changes can shift the output dramatically.&lt;/p&gt;
+&lt;div align=&quot;center&quot;&gt;
+&lt;iframe width=&quot;420&quot; height=&quot;360&quot; frameborder=&quot;0&quot; src=&quot;https://www.shadertoy.com/embed/Dd3fRB?gui=true&amp;t=10&amp;paused=true&amp;muted=false&quot; allowfullscreen&gt;&lt;/iframe&gt;
+&lt;/div&gt;</content>
+        
+    </entry>
+    <entry xml:lang="en">
+        <title>Reverse Phi Motion Using Gabors</title>
+        <published>2023-10-15T00:00:00+00:00</published>
+        <updated>2023-10-15T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://altunenes.github.io/posts/gaborillusion/"/>
+        <id>https://altunenes.github.io/posts/gaborillusion/</id>
+        
+        <content type="html" xml:base="https://altunenes.github.io/posts/gaborillusion/">&lt;p&gt;While experimenting with Gabor patches, I wondered if shaping them into triangles or ellipses with shifting sine phases could trigger a &lt;a href=&quot;/posts/rphi/&quot;&gt;reverse phi&lt;/a&gt; effect.&lt;/p&gt;
+&lt;p&gt;Move your cursor and press the spacebar to toggle the effect:&lt;/p&gt;
+&lt;div align=&quot;center&quot;&gt;
+&lt;iframe width=&quot;640&quot; height=&quot;360&quot; frameborder=&quot;0&quot; src=&quot;https://www.shadertoy.com/embed/dsdfzS?gui=true&amp;t=10&amp;paused=true&amp;muted=false&quot; allowfullscreen&gt;&lt;/iframe&gt;
+&lt;/div&gt;
+&lt;p&gt;Here is a second variant. Unlike most reverse phi demos, there are no thin edges with sine phases here, only Gabor patches:&lt;/p&gt;
+&lt;div align=&quot;center&quot;&gt;
+&lt;iframe width=&quot;640&quot; height=&quot;360&quot; frameborder=&quot;0&quot; src=&quot;https://www.shadertoy.com/embed/dscfzs?gui=true&amp;t=10&amp;paused=true&amp;muted=false&quot; allowfullscreen&gt;&lt;/iframe&gt;
+&lt;/div&gt;</content>
+        
+    </entry>
+</feed>

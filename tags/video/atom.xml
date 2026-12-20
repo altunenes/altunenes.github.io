@@ -1,0 +1,103 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+    <title>altunenes - video</title>
+    <subtitle>personal blog</subtitle>
+    <link rel="self" type="application/atom+xml" href="https://altunenes.github.io/tags/video/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://altunenes.github.io/"/>
+    <generator uri="https://www.getzola.org/">Zola</generator>
+    <updated>2026-02-10T00:00:00+00:00</updated>
+    <id>https://altunenes.github.io/tags/video/atom.xml</id>
+    <entry xml:lang="en">
+        <title>Debugging VP9+Alpha Playback</title>
+        <published>2026-02-10T00:00:00+00:00</published>
+        <updated>2026-02-10T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://altunenes.github.io/posts/vp9/"/>
+        <id>https://altunenes.github.io/posts/vp9/</id>
+        
+        <content type="html" xml:base="https://altunenes.github.io/posts/vp9/">&lt;p&gt;My video analysis app worked on everything until someone uploaded a &lt;strong&gt;VP9+alpha WebM&lt;/strong&gt; file. Decoding froze at 0% with no error on the bus and no warning in the logs. Neither Gemini 3 nor Claude Opus 4.6 caught what was going on, and it cost me a couple of days to untangle.&lt;/p&gt;
+&lt;h2 id=&quot;the-alpha-problem&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;The alpha problem&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;In WebM files, VP9 alpha data sits inside &lt;code&gt;BlockAdditional&lt;/code&gt; entries. When &lt;code&gt;matroskademux&lt;/code&gt; sees it, it adds &lt;code&gt;codec-alpha=true&lt;/code&gt; to the video caps and attaches &lt;code&gt;GstVideoCodecAlphaMeta&lt;/code&gt; to every compressed buffer.&lt;/p&gt;
+&lt;p&gt;Downstream, &lt;code&gt;GstVideoDecoder&lt;/code&gt; sees that flag and switches into alpha subframe mode, expecting paired color and alpha subframes. Without an alpha aware decoder like &lt;code&gt;vp9alphadecodebin&lt;/code&gt;, it fails with:&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&quot;Cannot handle streams without an initial alpha buffer.&quot;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;My app did not need transparency at all, only color frames. GStreamer&#39;s decoder layer gave me no simple flag to ignore the alpha.&lt;/p&gt;
+&lt;h2 id=&quot;stripping-the-alpha&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Stripping the alpha&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;For these files I bypassed &lt;code&gt;decodebin&lt;/code&gt; and wired the pipeline manually:&lt;/p&gt;
+&lt;p&gt;&lt;code&gt;matroskademux&lt;/code&gt; -&amp;gt; &lt;code&gt;queue&lt;/code&gt; -&amp;gt; &lt;code&gt;avdec_vp9&lt;/code&gt; -&amp;gt; &lt;code&gt;videoconvert&lt;/code&gt; -&amp;gt; &lt;code&gt;videorate&lt;/code&gt; -&amp;gt; &lt;code&gt;appsink&lt;/code&gt;&lt;/p&gt;
+&lt;p&gt;Then I attached two pad probes to the &lt;code&gt;queue&lt;/code&gt; source pad:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;Intercept caps events and strip the &lt;code&gt;codec-alpha&lt;/code&gt; field so &lt;code&gt;avdec_vp9&lt;/code&gt; never enters alpha subframe mode.&lt;/li&gt;
+&lt;li&gt;Intercept buffers and copy them without metadata, dropping &lt;code&gt;GstVideoCodecAlphaMeta&lt;/code&gt;.&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;With both probes active, &lt;code&gt;avdec_vp9&lt;/code&gt; treated the stream like ordinary VP9. A diagnostic probe on the decoder output pad confirmed frames were flowing out cleanly.&lt;/p&gt;
+&lt;h2 id=&quot;the-real-bug&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;The real bug&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;Even with decoded frames leaving &lt;code&gt;avdec_vp9&lt;/code&gt;, the app stayed stuck at 0%. Still no errors, still no warnings.&lt;/p&gt;
+&lt;p&gt;More probes downstream showed that every element after the decoder (&lt;code&gt;queue&lt;/code&gt;, &lt;code&gt;videoconvert&lt;/code&gt;, &lt;code&gt;videoscale&lt;/code&gt;, &lt;code&gt;tee&lt;/code&gt;, &lt;code&gt;appsink&lt;/code&gt;) received zero buffers. Every single one of them was sitting in &lt;code&gt;NULL&lt;/code&gt; state.&lt;/p&gt;
+&lt;p&gt;The pipeline graph looked completely valid because all elements were added and linked. The trap in GStreamer is that &lt;strong&gt;adding an element to a bin does not sync its state&lt;/strong&gt;. When you add elements inside a &lt;code&gt;pad-added&lt;/code&gt; callback while the pipeline is already running, they start in &lt;code&gt;NULL&lt;/code&gt;, and any data pushed into their sink pads gets silently dropped.&lt;/p&gt;
+&lt;h2 id=&quot;the-fix&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;The fix&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;Call this right after adding each dynamic element to the pipeline:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #BFBDB6; background-color: #0D1017;&quot; &gt;&lt;code data-lang=&quot;plain&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span&gt;sync_state_with_parent()&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;It pulls the element up through &lt;code&gt;READY&lt;/code&gt; and &lt;code&gt;PAUSED&lt;/code&gt; to match the parent bin&#39;s current state (and does nothing if it is already synced).&lt;/p&gt;
+&lt;p&gt;The GStreamer docs mention this for dynamic pads, but it is easy to miss because &lt;code&gt;decodebin&lt;/code&gt; hides the bug by accident: &lt;code&gt;decodebin&lt;/code&gt; typically fires &lt;code&gt;pad-added&lt;/code&gt; during the &lt;code&gt;PAUSED&lt;/code&gt; transition, and the move to &lt;code&gt;PLAYING&lt;/code&gt; sweeps newly added elements along with it. Switching to &lt;code&gt;matroskademux&lt;/code&gt; shifted the timing just enough to leave them behind in &lt;code&gt;NULL&lt;/code&gt;.&lt;/p&gt;
+</content>
+        
+    </entry>
+    <entry xml:lang="en">
+        <title>GStreamer Parallel Video Processing: Worker Count vs Batch Size</title>
+        <published>2025-06-30T00:00:00+00:00</published>
+        <updated>2025-06-30T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://altunenes.github.io/posts/cpu/"/>
+        <id>https://altunenes.github.io/posts/cpu/</id>
+        
+        <content type="html" xml:base="https://altunenes.github.io/posts/cpu/">&lt;p&gt;Throwing more worker threads at a video pipeline does not always make it faster. In this benchmark on an M3 MacBook Air, jumping from 4 workers to 6 actually made processing &lt;strong&gt;slower&lt;/strong&gt; (7.4s to 8.8s), and 8 workers barely beat 4 (7.2s) while cutting efficiency in half.&lt;/p&gt;
+&lt;p&gt;This came out of an earlier &lt;a rel=&quot;external&quot; href=&quot;https://discourse.gstreamer.org/t/optimizing-video-frame-processing-with-gstreamer-gpu-acceleration-and-parallel-processing/4190&quot;&gt;GStreamer Discourse thread&lt;/a&gt; on parallel frame processing. Full code is on &lt;a rel=&quot;external&quot; href=&quot;https://github.com/altunenes/gstreamer-parallelism-study&quot;&gt;GitHub&lt;/a&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;test-setup&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Test setup&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;To measure pure CPU scaling without disk or decoder I/O getting in the way, the program runs in two phases:&lt;/p&gt;
+&lt;ol&gt;
+&lt;li&gt;&lt;strong&gt;Decode:&lt;/strong&gt; GStreamer sequentially decodes a 60 second Big Buck Bunny clip (1440 frames, 1.26 GB total) into RAM.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Process:&lt;/strong&gt; The main thread groups frames into fixed batches (4, 10, or 20 frames) and sends them over &lt;code&gt;crossbeam&lt;/code&gt; channels to a &lt;code&gt;std::thread&lt;/code&gt; pool. Each worker runs a heavy synthetic CPU load (matrix multiplication plus recursive Fibonacci).&lt;/li&gt;
+&lt;/ol&gt;
+&lt;p&gt;I used &lt;code&gt;std::thread&lt;/code&gt; with &lt;code&gt;crossbeam&lt;/code&gt; instead of async/await because the load is purely CPU bound. Blocking threads inside an async runtime would just add scheduler noise to the numbers.&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Hardware:&lt;/strong&gt; MacBook Air M3, 16 GB RAM (1.26 GB frame buffer fits with plenty of headroom)&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Workload:&lt;/strong&gt; 1440 frames, batch sizes of 4 (360 batches), 10 (144 batches), and 20 (72 batches)&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;results&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Results&lt;/span&gt;&lt;/h2&gt;
+&lt;h3 id=&quot;worker-count-at-each-count-s-best-batch-size&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Worker count (at each count&#39;s best batch size)&lt;/span&gt;&lt;/h3&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Workers&lt;/th&gt;&lt;th&gt;Total Time&lt;/th&gt;&lt;th&gt;Avg Frame Time&lt;/th&gt;&lt;th&gt;Speedup&lt;/th&gt;&lt;th&gt;Efficiency&lt;/th&gt;&lt;th&gt;Best Batch&lt;/th&gt;&lt;th&gt;Contention&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;21.8s&lt;/td&gt;&lt;td&gt;14.4ms&lt;/td&gt;&lt;td&gt;1.00x&lt;/td&gt;&lt;td&gt;100%&lt;/td&gt;&lt;td&gt;N/A&lt;/td&gt;&lt;td&gt;-&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;11.3s&lt;/td&gt;&lt;td&gt;15.1ms&lt;/td&gt;&lt;td&gt;1.94x&lt;/td&gt;&lt;td&gt;97%&lt;/td&gt;&lt;td&gt;10&lt;/td&gt;&lt;td&gt;Low&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;4&lt;/td&gt;&lt;td&gt;7.4s&lt;/td&gt;&lt;td&gt;19.9ms&lt;/td&gt;&lt;td&gt;2.96x&lt;/td&gt;&lt;td&gt;74%&lt;/td&gt;&lt;td&gt;10&lt;/td&gt;&lt;td&gt;Medium&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;6&lt;/td&gt;&lt;td&gt;8.8s&lt;/td&gt;&lt;td&gt;35.7ms&lt;/td&gt;&lt;td&gt;2.48x&lt;/td&gt;&lt;td&gt;41%&lt;/td&gt;&lt;td&gt;20&lt;/td&gt;&lt;td&gt;Medium&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;8&lt;/td&gt;&lt;td&gt;7.2s&lt;/td&gt;&lt;td&gt;39.0ms&lt;/td&gt;&lt;td&gt;3.02x&lt;/td&gt;&lt;td&gt;38%&lt;/td&gt;&lt;td&gt;20&lt;/td&gt;&lt;td&gt;Medium&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h3 id=&quot;total-time-by-worker-count-and-batch-size&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Total time by worker count and batch size&lt;/span&gt;&lt;/h3&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Workers&lt;/th&gt;&lt;th&gt;Batch 4&lt;/th&gt;&lt;th&gt;Batch 10&lt;/th&gt;&lt;th&gt;Batch 20&lt;/th&gt;&lt;th&gt;Optimal&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;1&lt;/td&gt;&lt;td&gt;22.02s&lt;/td&gt;&lt;td&gt;21.80s&lt;/td&gt;&lt;td&gt;21.99s&lt;/td&gt;&lt;td&gt;Any&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;2&lt;/td&gt;&lt;td&gt;11.74s&lt;/td&gt;&lt;td&gt;&lt;strong&gt;11.25s&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;12.05s&lt;/td&gt;&lt;td&gt;10&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;4&lt;/td&gt;&lt;td&gt;9.71s&lt;/td&gt;&lt;td&gt;&lt;strong&gt;7.37s&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;9.39s&lt;/td&gt;&lt;td&gt;10&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;6&lt;/td&gt;&lt;td&gt;9.22s&lt;/td&gt;&lt;td&gt;8.93s&lt;/td&gt;&lt;td&gt;&lt;strong&gt;8.77s&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;20&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;8&lt;/td&gt;&lt;td&gt;8.14s&lt;/td&gt;&lt;td&gt;7.22s&lt;/td&gt;&lt;td&gt;&lt;strong&gt;7.19s&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;20&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h2 id=&quot;what-happened&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;What happened&lt;/span&gt;&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;4 workers is the sweet spot here:&lt;/strong&gt; Scaling holds up through 4 workers (7.4s, 74% efficiency, 19.9ms per frame). At 6 workers, average frame time jumps to 35.7ms and total time regresses to 8.8s as threads contend for cache and memory bandwidth. Going to 8 workers claws back the time (7.2s), but only by burning twice the threads for a 0.2s gain.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Batch size matters as much as thread count:&lt;/strong&gt; On 1 worker, batch size barely moves the needle (21.8s to 22.0s), proving the swings are purely parallel coordination overhead. On 4 workers, picking batch size 4 instead of 10 cost over 30% in total runtime (9.71s vs 7.37s).&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;More workers need bigger batches:&lt;/strong&gt; Pools of 2 to 4 workers peaked at batch size 10 (enough chunks for load balancing without excessive channel traffic). Pools of 6 to 8 workers needed batch size 20 to cut synchronization overhead and keep cache locality.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;These exact numbers belong to an M3 Air and this synthetic workload, so real video filters will land on different sweet spots. The useful rule is that worker count and batch size interact enough to swing throughput by 30%+, so tuning one without the other leaves performance on the table.&lt;/p&gt;
+</content>
+        
+    </entry>
+</feed>

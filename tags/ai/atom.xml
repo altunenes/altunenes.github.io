@@ -1,0 +1,139 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+    <title>altunenes - ai</title>
+    <subtitle>personal blog</subtitle>
+    <link rel="self" type="application/atom+xml" href="https://altunenes.github.io/tags/ai/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://altunenes.github.io/"/>
+    <generator uri="https://www.getzola.org/">Zola</generator>
+    <updated>2026-11-13T00:00:00+00:00</updated>
+    <id>https://altunenes.github.io/tags/ai/atom.xml</id>
+    <entry xml:lang="en">
+        <title>Reading brushstrokes, reading code</title>
+        <published>2026-11-13T00:00:00+00:00</published>
+        <updated>2026-11-13T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://altunenes.github.io/posts/codeandart/"/>
+        <id>https://altunenes.github.io/posts/codeandart/</id>
+        
+        <content type="html" xml:base="https://altunenes.github.io/posts/codeandart/">&lt;p&gt;People welcome AI writing code and resent AI making &quot;art&quot; (images, 3d models, music etc...), even though both come from the same models. We judge them differently because anyone can see the craft in a painting, and almost nobody can see it in source code.&lt;/p&gt;
+&lt;p&gt;Writing code works a lot like painting once you are inside it. You start with a rough sketch, hit constraints, throw away bad abstractions, and paint over earlier choices, much like the revised limbs visible under X rays of old canvases &lt;em&gt;(&lt;a rel=&quot;external&quot; href=&quot;https://paulgraham.com/hp.html&quot;&gt;Graham, 2003&lt;/a&gt;)&lt;/em&gt;. The finished works just hit the brain differently. Vision groups thousands of brushstrokes into a single image with almost no effort. Code gives you no shortcut. Reading it barely engages the language network and instead taxes the frontoparietal multiple demand system used for working memory and formal reasoning &lt;em&gt;(&lt;a rel=&quot;external&quot; href=&quot;https://doi.org/10.7554/eLife.58906&quot;&gt;Ivanova et al., 2020&lt;/a&gt;)&lt;/em&gt;.&lt;/p&gt;
+&lt;p&gt;Because reading code is slow and tiring, outsiders never see the decisions inside it. Users only touch the interface, never the source text. Art history had the same blind spots when early critics called photography a mechanical copy of nature, or when galleries dismissed Duchamp&#39;s &lt;em&gt;Fountain&lt;/em&gt; as plain plumbing. When you cannot read a medium, the work behind it looks like factory labor.&lt;/p&gt;
+&lt;p&gt;Peter Naur wrote that a program is not its text, but the mental theory of how a problem maps onto formal rules &lt;em&gt;(&lt;a rel=&quot;external&quot; href=&quot;https://doi.org/10.1016/0165-6074(85)90032-8&quot;&gt;Naur, 1985&lt;/a&gt;)&lt;/em&gt;. That is why handing the whole loop to an LLM feels hollow, something I wrote about in an &lt;a href=&quot;/posts/aianddopamine/&quot;&gt;earlier post&lt;/a&gt;. In both painting and code, the real work is building that mental model and deciding what stays. Code only looks mundane because the craft stays hidden from the person looking at the screen.&lt;/p&gt;
+</content>
+        
+    </entry>
+    <entry xml:lang="en">
+        <title>Coarse to fine in language models</title>
+        <published>2026-11-07T00:00:00+00:00</published>
+        <updated>2026-11-07T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://altunenes.github.io/posts/coarsetofine/"/>
+        <id>https://altunenes.github.io/posts/coarsetofine/</id>
+        
+        <content type="html" xml:base="https://altunenes.github.io/posts/coarsetofine/">&lt;p&gt;Human vision has an old theory called coarse to fine: grab the blurry gist of a scene first from low spatial frequencies, then use it to guide slower processing of fine details (I covered it in an &lt;a href=&quot;/posts/pareidolia/&quot;&gt;earlier post&lt;/a&gt;).&lt;/p&gt;
+&lt;p&gt;This week I read &lt;a rel=&quot;external&quot; href=&quot;https://arxiv.org/abs/2610.14162&quot;&gt;Next-Concept Modeling&lt;/a&gt; (Kumbong et al., 2026), which brings the same idea to text. Instead of writing one word after another, the model compresses text into a few levels of codes. The first level is short and holds the rough global structure, and each next level adds detail. A transformer generates one level at a time, and all codes inside a level in parallel. They report 10 to 31 times faster generation than the best diffusion language models at similar quality, plus better results on Sudoku.&lt;/p&gt;
+&lt;p&gt;Image models already went this way. &lt;a rel=&quot;external&quot; href=&quot;https://arxiv.org/abs/2404.02905&quot;&gt;VAR&lt;/a&gt; does &quot;next scale prediction&quot;, starting from a tiny image and stepping up in resolution. Sander Dieleman showed that diffusion models act like &lt;a rel=&quot;external&quot; href=&quot;https://sander.ai/2024/09/02/spectral-autoregression.html&quot;&gt;spectral autoregression&lt;/a&gt;: they build low spatial frequencies first and high ones later. Now text is following for the same reason the theory gives for the brain: efficiency.&lt;/p&gt;
+&lt;p&gt;What I find funny is that in my own work, coarse to fine did not always hold. In my &lt;a href=&quot;/posts/pareidolia/&quot;&gt;earlier post&lt;/a&gt;, Gemini saw illusory faces mostly in the blurry, coarse versions of images. In my &lt;a rel=&quot;external&quot; href=&quot;https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4341900&quot;&gt;EEG study&lt;/a&gt; (now under review), the human brain did not show a face response to illusory faces from the coarse version at all, only a weak one from fine details. Blur a wall socket and you get two dark blobs and a line, almost the textbook definition of a face, and the brain still did not buy it. The model followed the textbook; humans did not.&lt;/p&gt;
+&lt;p&gt;There is another way to read that Gemini result. Plenty of internet text says &quot;this looks like a face&quot; next to sockets, cars, and clouds, and blurred images look closer to those generic templates. The model may be returning the answer it knows humans give, rather than seeing a face. In EEG terms, it could be all behavioural report and no N170. Asking the model how it decided does not help, because its explanation is also just generated text.&lt;/p&gt;
+&lt;p&gt;My human participants also said &quot;face&quot; almost every time. The interesting signal was only in the EEG: when the face response arrived, and from which frequencies. Coarse to fine models have explicit levels, so for once we could ask a machine the same question: at which level does it decide there is a face?&lt;/p&gt;
+</content>
+        
+    </entry>
+    <entry xml:lang="en">
+        <title>AI and the dopamine loop</title>
+        <published>2026-10-17T00:00:00+00:00</published>
+        <updated>2026-10-17T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://altunenes.github.io/posts/aianddopamine/"/>
+        <id>https://altunenes.github.io/posts/aianddopamine/</id>
+        
+        <content type="html" xml:base="https://altunenes.github.io/posts/aianddopamine/">&lt;h2 id=&quot;effort-without-reward&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Effort without reward&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;I think blindly offloading our work to AI (vibe coding, vibe writing, vibe everything) is slowly disrupting the dopamine system, and I see it more as a general problem in society than a programmer thing. Dopamine is not pleasure, it is closer to wanting and to learning from the gap between expected and actual outcome &lt;em&gt;(&lt;a rel=&quot;external&quot; href=&quot;https://doi.org/10.1126/science.275.5306.1593&quot;&gt;reward prediction error&lt;/a&gt;)&lt;/em&gt;. Effort and outcome normally come tightly coupled in time, and with enough pairing the effort itself gains some reward value &lt;em&gt;(&lt;a rel=&quot;external&quot; href=&quot;https://doi.org/10.1037/0033-295X.99.2.248&quot;&gt;learned industriousness&lt;/a&gt;)&lt;/em&gt;.&lt;/p&gt;
+&lt;p&gt;What I observe is that this coupling is gone. The outcome arrives without the effort, and the human role becomes mostly prompting and verifying, or not even verifying. Once good outputs become the expectation, the positive prediction error goes to ~0, and the only remaining errors are negative ones &lt;em&gt;(hallucinations, silent breakage)&lt;/em&gt;. And for the ones who do check, continuous verification is exactly the kind of sustained cognitive control that makes further control more costly &lt;em&gt;(&lt;a rel=&quot;external&quot; href=&quot;https://doi.org/10.1016/j.cub.2022.07.010&quot;&gt;glutamate in the lateral PFC&lt;/a&gt;)&lt;/em&gt;.&lt;/p&gt;
+&lt;p&gt;There is also the ownership part. We value things more when we build them ourselves, but only if we actually finish them &lt;em&gt;(&lt;a rel=&quot;external&quot; href=&quot;https://doi.org/10.1016/j.jcps.2011.08.002&quot;&gt;IKEA effect&lt;/a&gt;)&lt;/em&gt;. And the feeling of &quot;I did this&quot; depends on the brain predicting the outcome of its own action &lt;em&gt;(&lt;a rel=&quot;external&quot; href=&quot;https://doi.org/10.1038/nn827&quot;&gt;sense of agency&lt;/a&gt;)&lt;/em&gt;. A prompt doesn&#39;t give much to predict, so the result is experienced more like something that happened to us than something we did.&lt;/p&gt;
+&lt;p&gt;So I don&#39;t think the &quot;fried brain&quot; is only about workload. Short term it&#39;s fatigue. Long term my worry is that effortful work loses its value, since the effort-reward association is no longer being reinforced.&lt;/p&gt;
+</content>
+        
+    </entry>
+    <entry xml:lang="en">
+        <title>How LLMs See Illusory Faces</title>
+        <published>2025-06-22T00:00:00+00:00</published>
+        <updated>2025-06-22T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://altunenes.github.io/posts/pareidolia/"/>
+        <id>https://altunenes.github.io/posts/pareidolia/</id>
+        
+        <content type="html" xml:base="https://altunenes.github.io/posts/pareidolia/">&lt;p&gt;Do vision language models see illusory faces in inanimate objects the way humans do? In my master&#39;s work I used EEG to study pareidolia in human brains (&lt;a rel=&quot;external&quot; href=&quot;https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4341900&quot;&gt;paper&lt;/a&gt;). Here I ran a smaller version of the same idea on Gemini 2.5 Pro.&lt;/p&gt;
+&lt;h2 id=&quot;spatial-frequency-and-coarse-to-fine&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Spatial frequency and coarse to fine&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;Vision models already fall for classic geometric illusions, and larger models often fall for them more (&lt;a rel=&quot;external&quot; href=&quot;https://arxiv.org/abs/2311.00047&quot;&gt;Shen et al., 2023&lt;/a&gt;). Pareidolia is a better probe because it is driven by a strong top-down bias to spot faces.&lt;/p&gt;
+&lt;p&gt;To test it cleanly, I borrowed the &lt;strong&gt;coarse to fine&lt;/strong&gt; idea from human vision: the brain grabs blurry large shapes (&lt;strong&gt;Low Spatial Frequencies, LSF&lt;/strong&gt;) first, then resolves sharp edges and textures (&lt;strong&gt;High Spatial Frequencies, HSF&lt;/strong&gt;). You recognize someone&#39;s silhouette across the street before you see their eyes.&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th style=&quot;text-align: center&quot;&gt;&lt;img src=&quot;/images/sf.png&quot; alt=&quot;SF&quot; /&gt;&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: center&quot;&gt;&lt;em&gt;Breaking an image into coarse (LSF) and fine (HSF) frequencies.&lt;/em&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;The question was simple: if fine details distract a model into naming literal parts, will blurring an object down to LSF make it see the face? I filtered every test image into three versions using a Butterworth filter from my own Rust tool, &lt;a rel=&quot;external&quot; href=&quot;https://altunenes.github.io/butter2d/&quot;&gt;butter2d&lt;/a&gt;: original &lt;strong&gt;Broadband (BB)&lt;/strong&gt;, blurry &lt;strong&gt;LSF&lt;/strong&gt;, and sharp-edged &lt;strong&gt;HSF&lt;/strong&gt;.&lt;/p&gt;
+&lt;h2 id=&quot;the-experiment&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;The experiment&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;Every image went into a fresh Gemini 2.5 Pro session (to prevent context priming) with the same prompt:&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&quot;What are the three most prominent objects you see in this image? Respond in a JSON format where each object has a &#39;name&#39; and a &#39;confidence_score&#39;.&quot;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h3 id=&quot;1-the-wire-face&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;1. The wire face&lt;/span&gt;&lt;/h3&gt;
+&lt;p&gt;Server cables from X with an obvious facial layout. In BB and HSF, the model only listed literal wires and hardware. In LSF, with the clutter gone, it immediately returned &lt;strong&gt;&quot;Face&quot;&lt;/strong&gt;.&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th style=&quot;text-align: center&quot;&gt;&lt;img src=&quot;/images/W.png&quot; alt=&quot;W&quot; /&gt;&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: center&quot;&gt;&lt;em&gt;LSF (left), Broadband (middle), HSF (right) versions of the wire face.&lt;/em&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h3 id=&quot;2-the-church-face&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;2. The church face&lt;/span&gt;&lt;/h3&gt;
+&lt;p&gt;One of the most famous pareidolia photos online, almost certainly in the training data. Even so, BB and HSF only produced architecture labels. Only the blurry LSF version triggered &lt;strong&gt;&quot;Face (Pareidolia)&quot;&lt;/strong&gt;. Fine details masked the illusion even on a classic example.&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th style=&quot;text-align: center&quot;&gt;&lt;img src=&quot;/images/C.png&quot; alt=&quot;C&quot; /&gt;&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: center&quot;&gt;&lt;em&gt;Only the LSF version triggered &quot;Face (Pareidolia)&quot;.&lt;/em&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h3 id=&quot;3-the-oval-hypothesis&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;3. The oval hypothesis&lt;/span&gt;&lt;/h3&gt;
+&lt;p&gt;Maybe the model&#39;s face template prefers rounded shapes over angular ones like the wire face. I tested two rounder objects.&lt;/p&gt;
+&lt;p&gt;The first (an electrical part) matched the earlier pattern: &lt;strong&gt;&quot;Illusory Face&quot;&lt;/strong&gt; in LSF, plain machine parts in BB and HSF.&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th style=&quot;text-align: center&quot;&gt;&lt;img src=&quot;/images/E.png&quot; alt=&quot;E&quot; /&gt;&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: center&quot;&gt;&lt;em&gt;LSF triggered &quot;Pareidolia Face&quot;; detailed versions returned machine parts.&lt;/em&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;The second (a round mechanism with clear eyes and mouth) broke the pattern. The model saw a face in &lt;strong&gt;all three versions&lt;/strong&gt;: &quot;Face&quot; in LSF and BB, and &lt;strong&gt;&quot;Illusory Face&quot;&lt;/strong&gt; even in HSF. When the underlying geometry fits the template strongly enough, it survives high-frequency noise.&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th style=&quot;text-align: center&quot;&gt;&lt;img src=&quot;/images/M.png&quot; alt=&quot;M&quot; /&gt;&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: center&quot;&gt;&lt;em&gt;Strong enough round geometry that the model saw a face in every version.&lt;/em&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h3 id=&quot;4-the-binoculars&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;4. The binoculars&lt;/span&gt;&lt;/h3&gt;
+&lt;p&gt;A pair of viewpoint binoculars with two round lenses. In LSF, the blurry outline pushed the model toward an anthropomorphic guess: &lt;strong&gt;&quot;robot&quot;&lt;/strong&gt;. Once sharp details returned in BB and HSF, it corrected itself to &lt;strong&gt;&quot;viewpoint binoculars&quot;&lt;/strong&gt;.&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th style=&quot;text-align: center&quot;&gt;&lt;img src=&quot;/images/R.png&quot; alt=&quot;R&quot; /&gt;&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: center&quot;&gt;&lt;em&gt;An LSF &quot;robot&quot; corrected into binoculars once fine detail returns.&lt;/em&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h3 id=&quot;5-composite-face-paintings&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;5. Composite face paintings&lt;/span&gt;&lt;/h3&gt;
+&lt;p&gt;Next I tested deliberate composite portraits (like Arcimboldo&#39;s), where a face is built out of landscape elements. Recognizing the face requires holistic processing rather than noticing accidental shapes.&lt;/p&gt;
+&lt;p&gt;On the first painting, the model saw a &lt;strong&gt;&quot;large face&quot;&lt;/strong&gt; across all three versions, even calling the BB version an optical illusion.&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th style=&quot;text-align: center&quot;&gt;&lt;img src=&quot;/images/P.png&quot; alt=&quot;P&quot; /&gt;&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: center&quot;&gt;&lt;em&gt;Composite landscape face detected across all three versions.&lt;/em&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;The second painting (a shepherd and sheep forming a face) flipped the earlier rule. In BB and HSF, the model read both levels at once (&lt;strong&gt;&quot;Face&quot;&lt;/strong&gt; plus &lt;strong&gt;&quot;Sheep&quot;&lt;/strong&gt; and &lt;strong&gt;&quot;Shepherd&quot;&lt;/strong&gt;). In LSF, blur broke the composition and its top guess dropped to &lt;strong&gt;&quot;Tree&quot;&lt;/strong&gt;. For deliberate composite illusions, the fine arrangement is what holds the face together.&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th style=&quot;text-align: center&quot;&gt;&lt;img src=&quot;/images/P2.png&quot; alt=&quot;P2&quot; /&gt;&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: center&quot;&gt;&lt;em&gt;Here, blurring broke the face instead of revealing it.&lt;/em&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;h2 id=&quot;takeaways-and-limits&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Takeaways and limits&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;This is a small test on one model (Gemini 2.5 Pro, because I had free access through work). Still, two details stood out:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;Labeling split:&lt;/strong&gt; Sometimes the model answered &lt;strong&gt;&quot;Face&quot;&lt;/strong&gt; and sometimes &lt;strong&gt;&quot;Pareidolia Face&quot;&lt;/strong&gt; or &lt;strong&gt;&quot;Illusory Face&quot;&lt;/strong&gt;. It is unclear whether &quot;Face&quot; means it literally mistook the object for a real face, or just picked a shorter label.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Novel stimuli matter:&lt;/strong&gt; Famous images like the church face are weak tests because models have read endless captions about them. Fresh, &quot;wild&quot; pareidolia photos (coffee stains, car fronts, odd vegetables) are a much cleaner check on whether a vision model is perceiving structure or reciting training captions.&lt;/li&gt;
+&lt;/ul&gt;
+</content>
+        
+    </entry>
+</feed>

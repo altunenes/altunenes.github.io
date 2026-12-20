@@ -1,0 +1,83 @@
+<!doctype html><html lang=en><head><meta charset=UTF-8><meta content="IE=edge" http-equiv=X-UA-Compatible><meta content="width=device-width,initial-scale=1.0" name=viewport><script>window.siteIsCanonicalHost = location.hostname === "altunenes.github.io";
+        if (!window.siteIsCanonicalHost) {
+            // This is a copy, not the original: ask crawlers to index the canonical URL instead.
+            var robotsMeta = document.createElement('meta');
+            robotsMeta.name = 'robots';
+            robotsMeta.content = 'noindex, nofollow';
+            document.head.appendChild(robotsMeta);
+        }</script><link href=https://altunenes.github.io/posts/vp9/ rel=canonical><title>
+         Debugging VP9+Alpha Playback
+        
+    </title><meta content="Debugging VP9+Alpha Playback" property=og:title><meta content="personal blog" property=og:description><meta content="personal blog" name=description><link href=/icon/favicon.png rel=icon type=image/png><link href=https://altunenes.github.io/fonts.css rel=stylesheet><link href=https://altunenes.github.io/atom.xml rel=alternate title=altunenes type=application/atom+xml><link href=https://altunenes.github.io/theme/light.css rel=stylesheet><link href=https://altunenes.github.io/theme/dark.css id=darkModeStyle rel=stylesheet><script src=https://altunenes.github.io/js/themetoggle.js></script><script>setTheme(getSavedTheme());</script><link href=https://altunenes.github.io/main.css media=screen rel=stylesheet><script>if (window.siteIsCanonicalHost) {
+                var cfBeacon = document.createElement('script');
+                cfBeacon.defer = true;
+                cfBeacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+                cfBeacon.setAttribute('data-cf-beacon', '{"token": "37a0f981a37240aea00b781e300bc6c0"}');
+                document.head.appendChild(cfBeacon);
+            }</script></head><script>// Function to set the theme
+        function setTheme(theme) {
+            document.documentElement.className = theme;
+            localStorage.setItem('theme', theme);
+        }
+
+        // Function to get the saved theme
+        function getSavedTheme() {
+            return localStorage.getItem('theme') || 'light';
+        }
+
+        // Set the theme on page load
+        document.addEventListener('DOMContentLoaded', (event) => {
+            setTheme(getSavedTheme());
+        });</script><body><div class=content><header><div class=main><a href=https://altunenes.github.io/>altunenes</a><div class=socials><a class=social href=https://twitter.com/emportent rel=me> <img alt=x src=https://altunenes.github.io/social_icons/x.svg> </a><a class=social href=https://github.com/altunenes rel=me> <img alt=github src=https://altunenes.github.io/social_icons/github.svg> </a><a href="https://scholar.google.com/citations?user=_OtEw5oAAAAJ&hl" class=social rel=me> <img alt=scholar src=https://altunenes.github.io/social_icons/googlescholar.svg> </a><a class=social href=https://www.linkedin.com/in/enes-altun-0a3076167 rel=me> <img alt=linkedin src=https://altunenes.github.io/social_icons/linkedin.svg> </a><a class=social href=https://www.instagram.com/altunanes/ rel=me> <img alt=instagram src=https://altunenes.github.io/social_icons/instagram.svg> </a><a class=social href=https://orcid.org/0000-0002-6478-6909 rel=me> <img alt=orcid src=https://altunenes.github.io/social_icons/orcid.svg> </a><a class=social href=https://www.shadertoy.com/user/altunenes rel=me> <img alt=shadertoy src=https://altunenes.github.io/social_icons/shadertoy.svg> </a><a class=social href=https://bsky.app/profile/altunenes.bsky.social rel=me> <img alt=bluesky src=https://altunenes.github.io/social_icons/bluesky.svg> </a></div></div><nav><a href=https://altunenes.github.io/posts style=margin-left:.7em>/posts</a><a href=https://altunenes.github.io/about style=margin-left:.7em>/about</a><a href=https://altunenes.github.io/tags style=margin-left:.7em>/tags</a><a href=https://altunenes.github.io/CV style=margin-left:.7em>/CV</a><button aria-label="Toggle dark mode" id=dark-mode-toggle onclick=toggleTheme();><img alt="Light mode" id=sun-icon src=https://altunenes.github.io/feather/sun.svg> <img alt="Dark mode" id=moon-icon src=https://altunenes.github.io/feather/moon.svg></button></nav></header><script>function toggleTheme() {
+    const html = document.documentElement;
+    const currentTheme = html.classList.contains('dark') ? 'dark' : 'light';
+    const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+    
+    html.classList.remove(currentTheme);
+    html.classList.add(newTheme);
+    
+    localStorage.setItem('theme', newTheme);
+    updateThemeToggleIcons();
+}
+
+function updateThemeToggleIcons() {
+    const sunIcon = document.getElementById('sun-icon');
+    const moonIcon = document.getElementById('moon-icon');
+    const isDarkMode = document.documentElement.classList.contains('dark');
+    
+    sunIcon.style.display = isDarkMode ? 'none' : 'inline';
+    moonIcon.style.display = isDarkMode ? 'inline' : 'none';
+}
+
+// Set initial theme
+const savedTheme = localStorage.getItem('theme') || 'light';
+document.documentElement.classList.add(savedTheme);
+updateThemeToggleIcons();</script><main><article><div class=title><div class=page-header>Debugging VP9+Alpha Playback<span class=primary-color style=font-size:1.6em>.</span></div><div class=meta>Posted on <time>2026-02-10</time></div></div><h1>Table of Contents</h1><ul><li><a href=https://altunenes.github.io/posts/vp9/#the-alpha-problem>The alpha problem</a><li><a href=https://altunenes.github.io/posts/vp9/#stripping-the-alpha>Stripping the alpha</a><li><a href=https://altunenes.github.io/posts/vp9/#the-real-bug>The real bug</a><li><a href=https://altunenes.github.io/posts/vp9/#the-fix>The fix</a></ul><section class=body><p>My video analysis app worked on everything until someone uploaded a <strong>VP9+alpha WebM</strong> file. Decoding froze at 0% with no error on the bus and no warning in the logs. Neither Gemini 3 nor Claude Opus 4.6 caught what was going on, and it cost me a couple of days to untangle.<h2 id=the-alpha-problem><span style=color:orange>The alpha problem</span></h2><p>In WebM files, VP9 alpha data sits inside <code>BlockAdditional</code> entries. When <code>matroskademux</code> sees it, it adds <code>codec-alpha=true</code> to the video caps and attaches <code>GstVideoCodecAlphaMeta</code> to every compressed buffer.<p>Downstream, <code>GstVideoDecoder</code> sees that flag and switches into alpha subframe mode, expecting paired color and alpha subframes. Without an alpha aware decoder like <code>vp9alphadecodebin</code>, it fails with:<blockquote><p>"Cannot handle streams without an initial alpha buffer."</blockquote><p>My app did not need transparency at all, only color frames. GStreamer's decoder layer gave me no simple flag to ignore the alpha.<h2 id=stripping-the-alpha><span style=color:orange>Stripping the alpha</span></h2><p>For these files I bypassed <code>decodebin</code> and wired the pipeline manually:<p><code>matroskademux</code> -> <code>queue</code> -> <code>avdec_vp9</code> -> <code>videoconvert</code> -> <code>videorate</code> -> <code>appsink</code><p>Then I attached two pad probes to the <code>queue</code> source pad:<ol><li>Intercept caps events and strip the <code>codec-alpha</code> field so <code>avdec_vp9</code> never enters alpha subframe mode.<li>Intercept buffers and copy them without metadata, dropping <code>GstVideoCodecAlphaMeta</code>.</ol><p>With both probes active, <code>avdec_vp9</code> treated the stream like ordinary VP9. A diagnostic probe on the decoder output pad confirmed frames were flowing out cleanly.<h2 id=the-real-bug><span style=color:orange>The real bug</span></h2><p>Even with decoded frames leaving <code>avdec_vp9</code>, the app stayed stuck at 0%. Still no errors, still no warnings.<p>More probes downstream showed that every element after the decoder (<code>queue</code>, <code>videoconvert</code>, <code>videoscale</code>, <code>tee</code>, <code>appsink</code>) received zero buffers. Every single one of them was sitting in <code>NULL</code> state.<p>The pipeline graph looked completely valid because all elements were added and linked. The trap in GStreamer is that <strong>adding an element to a bin does not sync its state</strong>. When you add elements inside a <code>pad-added</code> callback while the pipeline is already running, they start in <code>NULL</code>, and any data pushed into their sink pads gets silently dropped.<h2 id=the-fix><span style=color:orange>The fix</span></h2><p>Call this right after adding each dynamic element to the pipeline:<pre class=giallo style=color:#bfbdb6;background-color:#0d1017><code data-lang=plain><span class=giallo-l><span>sync_state_with_parent()</span></span></code></pre><p>It pulls the element up through <code>READY</code> and <code>PAUSED</code> to match the parent bin's current state (and does nothing if it is already synced).<p>The GStreamer docs mention this for dynamic pads, but it is easy to miss because <code>decodebin</code> hides the bug by accident: <code>decodebin</code> typically fires <code>pad-added</code> during the <code>PAUSED</code> transition, and the move to <code>PLAYING</code> sweeps newly added elements along with it. Switching to <code>matroskademux</code> shifted the timing just enough to leave them behind in <code>NULL</code>.</section><div class=post-tags><nav class="nav tags"><ul class=tags><li><a href=https://altunenes.github.io/tags/gstreamer/>gstreamer</a><li><a href=https://altunenes.github.io/tags/video/>video</a></ul></nav></div><hr><div class=citation style=color:var(--text-color-secondary);margin-top:2em;font-size:.8em><p style=margin-bottom:.6em;font-size:.9em;font-weight:700>Cite:<p style=margin-bottom:.5em>Altun, E. (2026, February 10). <em>Debugging VP9+Alpha Playback</em>. Retrieved from <a href=https://altunenes.github.io/posts/vp9/>https://altunenes.github.io/posts/vp9/</a><p><small><a href=http://creativecommons.org/licenses/by/4.0/ rel=license target=_blank>CC BY 4.0</a></small></div></article></main><div class=giscus></div><script>(function () {
+        var here = document.currentScript;
+        if (window.siteIsCanonicalHost === false) return;
+
+        var el = document.createElement('script');
+        el.src = 'https://giscus.app/client.js';
+        el.async = true;
+        el.crossOrigin = 'anonymous';
+
+        
+        
+        var attrs = {
+            'data-repo': "altunenes/altunenes.github.io",
+            'data-repo-id': "R_kgDOL5NyoQ",
+            'data-category': "General",
+            'data-category-id': "DIC_kwDOL5Nyoc4CfU7n",
+            'data-mapping': "pathname",
+            'data-strict': "0",
+            'data-reactions-enabled': "1",
+            'data-emit-metadata': "0",
+            'data-input-position': "bottom",
+            'data-theme': "preferred_color_scheme",
+            'data-lang': "en"
+        };
+        Object.keys(attrs).forEach(function (k) { el.setAttribute(k, attrs[k]); });
+
+        var parent = (here && here.parentNode) || document.querySelector('.giscus') || document.body;
+        parent.appendChild(el);
+    })();</script></div>

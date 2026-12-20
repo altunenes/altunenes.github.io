@@ -1,0 +1,83 @@
+<!doctype html><html lang=en><head><meta charset=UTF-8><meta content="IE=edge" http-equiv=X-UA-Compatible><meta content="width=device-width,initial-scale=1.0" name=viewport><script>window.siteIsCanonicalHost = location.hostname === "altunenes.github.io";
+        if (!window.siteIsCanonicalHost) {
+            // This is a copy, not the original: ask crawlers to index the canonical URL instead.
+            var robotsMeta = document.createElement('meta');
+            robotsMeta.name = 'robots';
+            robotsMeta.content = 'noindex, nofollow';
+            document.head.appendChild(robotsMeta);
+        }</script><link href=https://altunenes.github.io/posts/pareidolia/ rel=canonical><title>
+         How LLMs See Illusory Faces
+        
+    </title><meta content="How LLMs See Illusory Faces" property=og:title><meta content="personal blog" property=og:description><meta content="personal blog" name=description><link href=/icon/favicon.png rel=icon type=image/png><link href=https://altunenes.github.io/fonts.css rel=stylesheet><link href=https://altunenes.github.io/atom.xml rel=alternate title=altunenes type=application/atom+xml><link href=https://altunenes.github.io/theme/light.css rel=stylesheet><link href=https://altunenes.github.io/theme/dark.css id=darkModeStyle rel=stylesheet><script src=https://altunenes.github.io/js/themetoggle.js></script><script>setTheme(getSavedTheme());</script><link href=https://altunenes.github.io/main.css media=screen rel=stylesheet><script>if (window.siteIsCanonicalHost) {
+                var cfBeacon = document.createElement('script');
+                cfBeacon.defer = true;
+                cfBeacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+                cfBeacon.setAttribute('data-cf-beacon', '{"token": "37a0f981a37240aea00b781e300bc6c0"}');
+                document.head.appendChild(cfBeacon);
+            }</script></head><script>// Function to set the theme
+        function setTheme(theme) {
+            document.documentElement.className = theme;
+            localStorage.setItem('theme', theme);
+        }
+
+        // Function to get the saved theme
+        function getSavedTheme() {
+            return localStorage.getItem('theme') || 'light';
+        }
+
+        // Set the theme on page load
+        document.addEventListener('DOMContentLoaded', (event) => {
+            setTheme(getSavedTheme());
+        });</script><body><div class=content><header><div class=main><a href=https://altunenes.github.io/>altunenes</a><div class=socials><a class=social href=https://twitter.com/emportent rel=me> <img alt=x src=https://altunenes.github.io/social_icons/x.svg> </a><a class=social href=https://github.com/altunenes rel=me> <img alt=github src=https://altunenes.github.io/social_icons/github.svg> </a><a href="https://scholar.google.com/citations?user=_OtEw5oAAAAJ&hl" class=social rel=me> <img alt=scholar src=https://altunenes.github.io/social_icons/googlescholar.svg> </a><a class=social href=https://www.linkedin.com/in/enes-altun-0a3076167 rel=me> <img alt=linkedin src=https://altunenes.github.io/social_icons/linkedin.svg> </a><a class=social href=https://www.instagram.com/altunanes/ rel=me> <img alt=instagram src=https://altunenes.github.io/social_icons/instagram.svg> </a><a class=social href=https://orcid.org/0000-0002-6478-6909 rel=me> <img alt=orcid src=https://altunenes.github.io/social_icons/orcid.svg> </a><a class=social href=https://www.shadertoy.com/user/altunenes rel=me> <img alt=shadertoy src=https://altunenes.github.io/social_icons/shadertoy.svg> </a><a class=social href=https://bsky.app/profile/altunenes.bsky.social rel=me> <img alt=bluesky src=https://altunenes.github.io/social_icons/bluesky.svg> </a></div></div><nav><a href=https://altunenes.github.io/posts style=margin-left:.7em>/posts</a><a href=https://altunenes.github.io/about style=margin-left:.7em>/about</a><a href=https://altunenes.github.io/tags style=margin-left:.7em>/tags</a><a href=https://altunenes.github.io/CV style=margin-left:.7em>/CV</a><button aria-label="Toggle dark mode" id=dark-mode-toggle onclick=toggleTheme();><img alt="Light mode" id=sun-icon src=https://altunenes.github.io/feather/sun.svg> <img alt="Dark mode" id=moon-icon src=https://altunenes.github.io/feather/moon.svg></button></nav></header><script>function toggleTheme() {
+    const html = document.documentElement;
+    const currentTheme = html.classList.contains('dark') ? 'dark' : 'light';
+    const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+    
+    html.classList.remove(currentTheme);
+    html.classList.add(newTheme);
+    
+    localStorage.setItem('theme', newTheme);
+    updateThemeToggleIcons();
+}
+
+function updateThemeToggleIcons() {
+    const sunIcon = document.getElementById('sun-icon');
+    const moonIcon = document.getElementById('moon-icon');
+    const isDarkMode = document.documentElement.classList.contains('dark');
+    
+    sunIcon.style.display = isDarkMode ? 'none' : 'inline';
+    moonIcon.style.display = isDarkMode ? 'inline' : 'none';
+}
+
+// Set initial theme
+const savedTheme = localStorage.getItem('theme') || 'light';
+document.documentElement.classList.add(savedTheme);
+updateThemeToggleIcons();</script><main><article><div class=title><div class=page-header>How LLMs See Illusory Faces<span class=primary-color style=font-size:1.6em>.</span></div><div class=meta>Posted on <time>2025-06-22</time></div></div><h1>Table of Contents</h1><ul><li><a href=https://altunenes.github.io/posts/pareidolia/#spatial-frequency-and-coarse-to-fine>Spatial frequency and coarse to fine</a><li><a href=https://altunenes.github.io/posts/pareidolia/#the-experiment>The experiment</a> <ul><li><a href=https://altunenes.github.io/posts/pareidolia/#1-the-wire-face>1. The wire face</a><li><a href=https://altunenes.github.io/posts/pareidolia/#2-the-church-face>2. The church face</a><li><a href=https://altunenes.github.io/posts/pareidolia/#3-the-oval-hypothesis>3. The oval hypothesis</a><li><a href=https://altunenes.github.io/posts/pareidolia/#4-the-binoculars>4. The binoculars</a><li><a href=https://altunenes.github.io/posts/pareidolia/#5-composite-face-paintings>5. Composite face paintings</a></ul><li><a href=https://altunenes.github.io/posts/pareidolia/#takeaways-and-limits>Takeaways and limits</a></ul><section class=body><p>Do vision language models see illusory faces in inanimate objects the way humans do? In my master's work I used EEG to study pareidolia in human brains (<a href="https://papers.ssrn.com/sol3/papers.cfm?abstract_id=4341900" rel=external>paper</a>). Here I ran a smaller version of the same idea on Gemini 2.5 Pro.<h2 id=spatial-frequency-and-coarse-to-fine><span style=color:orange>Spatial frequency and coarse to fine</span></h2><p>Vision models already fall for classic geometric illusions, and larger models often fall for them more (<a href=https://arxiv.org/abs/2311.00047 rel=external>Shen et al., 2023</a>). Pareidolia is a better probe because it is driven by a strong top-down bias to spot faces.<p>To test it cleanly, I borrowed the <strong>coarse to fine</strong> idea from human vision: the brain grabs blurry large shapes (<strong>Low Spatial Frequencies, LSF</strong>) first, then resolves sharp edges and textures (<strong>High Spatial Frequencies, HSF</strong>). You recognize someone's silhouette across the street before you see their eyes.<table><thead><tr><th style=text-align:center><img alt=SF src=/images/sf.png><tbody><tr><td style=text-align:center><em>Breaking an image into coarse (LSF) and fine (HSF) frequencies.</em></table><p>The question was simple: if fine details distract a model into naming literal parts, will blurring an object down to LSF make it see the face? I filtered every test image into three versions using a Butterworth filter from my own Rust tool, <a href=https://altunenes.github.io/butter2d/ rel=external>butter2d</a>: original <strong>Broadband (BB)</strong>, blurry <strong>LSF</strong>, and sharp-edged <strong>HSF</strong>.<h2 id=the-experiment><span style=color:orange>The experiment</span></h2><p>Every image went into a fresh Gemini 2.5 Pro session (to prevent context priming) with the same prompt:<blockquote><p>"What are the three most prominent objects you see in this image? Respond in a JSON format where each object has a 'name' and a 'confidence_score'."</blockquote><h3 id=1-the-wire-face><span style=color:orange>1. The wire face</span></h3><p>Server cables from X with an obvious facial layout. In BB and HSF, the model only listed literal wires and hardware. In LSF, with the clutter gone, it immediately returned <strong>"Face"</strong>.<table><thead><tr><th style=text-align:center><img alt=W src=/images/W.png><tbody><tr><td style=text-align:center><em>LSF (left), Broadband (middle), HSF (right) versions of the wire face.</em></table><h3 id=2-the-church-face><span style=color:orange>2. The church face</span></h3><p>One of the most famous pareidolia photos online, almost certainly in the training data. Even so, BB and HSF only produced architecture labels. Only the blurry LSF version triggered <strong>"Face (Pareidolia)"</strong>. Fine details masked the illusion even on a classic example.<table><thead><tr><th style=text-align:center><img alt=C src=/images/C.png><tbody><tr><td style=text-align:center><em>Only the LSF version triggered "Face (Pareidolia)".</em></table><h3 id=3-the-oval-hypothesis><span style=color:orange>3. The oval hypothesis</span></h3><p>Maybe the model's face template prefers rounded shapes over angular ones like the wire face. I tested two rounder objects.<p>The first (an electrical part) matched the earlier pattern: <strong>"Illusory Face"</strong> in LSF, plain machine parts in BB and HSF.<table><thead><tr><th style=text-align:center><img alt=E src=/images/E.png><tbody><tr><td style=text-align:center><em>LSF triggered "Pareidolia Face"; detailed versions returned machine parts.</em></table><p>The second (a round mechanism with clear eyes and mouth) broke the pattern. The model saw a face in <strong>all three versions</strong>: "Face" in LSF and BB, and <strong>"Illusory Face"</strong> even in HSF. When the underlying geometry fits the template strongly enough, it survives high-frequency noise.<table><thead><tr><th style=text-align:center><img alt=M src=/images/M.png><tbody><tr><td style=text-align:center><em>Strong enough round geometry that the model saw a face in every version.</em></table><h3 id=4-the-binoculars><span style=color:orange>4. The binoculars</span></h3><p>A pair of viewpoint binoculars with two round lenses. In LSF, the blurry outline pushed the model toward an anthropomorphic guess: <strong>"robot"</strong>. Once sharp details returned in BB and HSF, it corrected itself to <strong>"viewpoint binoculars"</strong>.<table><thead><tr><th style=text-align:center><img alt=R src=/images/R.png><tbody><tr><td style=text-align:center><em>An LSF "robot" corrected into binoculars once fine detail returns.</em></table><h3 id=5-composite-face-paintings><span style=color:orange>5. Composite face paintings</span></h3><p>Next I tested deliberate composite portraits (like Arcimboldo's), where a face is built out of landscape elements. Recognizing the face requires holistic processing rather than noticing accidental shapes.<p>On the first painting, the model saw a <strong>"large face"</strong> across all three versions, even calling the BB version an optical illusion.<table><thead><tr><th style=text-align:center><img alt=P src=/images/P.png><tbody><tr><td style=text-align:center><em>Composite landscape face detected across all three versions.</em></table><p>The second painting (a shepherd and sheep forming a face) flipped the earlier rule. In BB and HSF, the model read both levels at once (<strong>"Face"</strong> plus <strong>"Sheep"</strong> and <strong>"Shepherd"</strong>). In LSF, blur broke the composition and its top guess dropped to <strong>"Tree"</strong>. For deliberate composite illusions, the fine arrangement is what holds the face together.<table><thead><tr><th style=text-align:center><img alt=P2 src=/images/P2.png><tbody><tr><td style=text-align:center><em>Here, blurring broke the face instead of revealing it.</em></table><h2 id=takeaways-and-limits><span style=color:orange>Takeaways and limits</span></h2><p>This is a small test on one model (Gemini 2.5 Pro, because I had free access through work). Still, two details stood out:<ul><li><strong>Labeling split:</strong> Sometimes the model answered <strong>"Face"</strong> and sometimes <strong>"Pareidolia Face"</strong> or <strong>"Illusory Face"</strong>. It is unclear whether "Face" means it literally mistook the object for a real face, or just picked a shorter label.<li><strong>Novel stimuli matter:</strong> Famous images like the church face are weak tests because models have read endless captions about them. Fresh, "wild" pareidolia photos (coffee stains, car fronts, odd vegetables) are a much cleaner check on whether a vision model is perceiving structure or reciting training captions.</ul></section><div class=post-tags><nav class="nav tags"><ul class=tags><li><a href=https://altunenes.github.io/tags/ai/>ai</a><li><a href=https://altunenes.github.io/tags/pareidolia/>pareidolia</a><li><a href=https://altunenes.github.io/tags/vision/>vision</a><li><a href=https://altunenes.github.io/tags/perception/>perception</a><li><a href=https://altunenes.github.io/tags/illusion/>illusion</a></ul></nav></div><hr><div class=citation style=color:var(--text-color-secondary);margin-top:2em;font-size:.8em><p style=margin-bottom:.6em;font-size:.9em;font-weight:700>Cite:<p style=margin-bottom:.5em>Altun, E. (2025, June 22). <em>How LLMs See Illusory Faces</em>. Retrieved from <a href=https://altunenes.github.io/posts/pareidolia/>https://altunenes.github.io/posts/pareidolia/</a><p><small><a href=http://creativecommons.org/licenses/by/4.0/ rel=license target=_blank>CC BY 4.0</a></small></div></article></main><div class=giscus></div><script>(function () {
+        var here = document.currentScript;
+        if (window.siteIsCanonicalHost === false) return;
+
+        var el = document.createElement('script');
+        el.src = 'https://giscus.app/client.js';
+        el.async = true;
+        el.crossOrigin = 'anonymous';
+
+        
+        
+        var attrs = {
+            'data-repo': "altunenes/altunenes.github.io",
+            'data-repo-id': "R_kgDOL5NyoQ",
+            'data-category': "General",
+            'data-category-id': "DIC_kwDOL5Nyoc4CfU7n",
+            'data-mapping': "pathname",
+            'data-strict': "0",
+            'data-reactions-enabled': "1",
+            'data-emit-metadata': "0",
+            'data-input-position': "bottom",
+            'data-theme': "preferred_color_scheme",
+            'data-lang': "en"
+        };
+        Object.keys(attrs).forEach(function (k) { el.setAttribute(k, attrs[k]); });
+
+        var parent = (here && here.parentNode) || document.querySelector('.giscus') || document.body;
+        parent.appendChild(el);
+    })();</script></div>

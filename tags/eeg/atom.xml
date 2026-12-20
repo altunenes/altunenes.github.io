@@ -1,0 +1,64 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+    <title>altunenes - eeg</title>
+    <subtitle>personal blog</subtitle>
+    <link rel="self" type="application/atom+xml" href="https://altunenes.github.io/tags/eeg/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://altunenes.github.io/"/>
+    <generator uri="https://www.getzola.org/">Zola</generator>
+    <updated>2023-01-01T00:00:00+00:00</updated>
+    <id>https://altunenes.github.io/tags/eeg/atom.xml</id>
+    <entry xml:lang="en">
+        <title>My thesis in TLDR</title>
+        <published>2023-01-01T00:00:00+00:00</published>
+        <updated>2023-01-01T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://altunenes.github.io/posts/thesis/"/>
+        <id>https://altunenes.github.io/posts/thesis/</id>
+        
+        <content type="html" xml:base="https://altunenes.github.io/posts/thesis/">&lt;p&gt;Most face perception studies agree that we process faces from our own race or species differently than unfamiliar ones. The question I wanted to answer in my thesis was simpler: &lt;strong&gt;when&lt;/strong&gt; does that split actually start? Right away in early visual processing, or later once higher level recognition kicks in?&lt;/p&gt;
+&lt;p&gt;You can read the published paper &lt;a rel=&quot;external&quot; href=&quot;https://www.tandfonline.com/doi/full/10.1080/13506285.2024.2415721#abstract&quot;&gt;here&lt;/a&gt;. Below is the short version.&lt;/p&gt;
+&lt;h2 id=&quot;a-note-on-the-word-race&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;A note on the word &quot;race&quot;&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;I do not treat race as a biological category. The term comes from the &quot;other-race effect&quot; literature, and in my experiments it only meant visual familiarity. Because I collected data in Antalya, I used East Asian faces as the unfamiliar category simply because participants rarely saw them day to day.&lt;/p&gt;
+&lt;h2 id=&quot;setup-basic-level-and-spatial-frequencies&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Setup: basic level and spatial frequencies&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;Most EEG face studies ask subordinate questions like gender, identity, or familiarity. I wanted to stay as low level as possible, so I kept the task at the &lt;strong&gt;basic level&lt;/strong&gt;: participants only pressed one key if they saw a face, and another if they did not.&lt;/p&gt;
+&lt;p&gt;To separate early coarse structure from fine detail, I filtered the stimuli by spatial frequency based on the &lt;strong&gt;coarse to fine&lt;/strong&gt; theory of vision: the brain grabs the blurry global gist (low spatial frequencies, LSF) first, then fills in sharp details (high spatial frequencies, HSF).&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th style=&quot;text-align: center&quot;&gt;&lt;img src=&quot;/images/sf.png&quot; alt=&quot;SF&quot; /&gt;&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: center&quot;&gt;&lt;em&gt;How the brain processes coarse (LSF) and fine (HSF) visual information.&lt;/em&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;We recorded EEG from 30 participants in two weeks (with a lot of help from my lab friends Nurullah, Furkan, and Semih). I focused on occipital and parieto occipital electrodes (&lt;strong&gt;O1, O2, PO3, PO4, PO7, PO8&lt;/strong&gt;) across three erps:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;P100:&lt;/strong&gt; early visual processing&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;N170:&lt;/strong&gt; face-sensitive structural encoding&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;N250:&lt;/strong&gt; familiarity and identity processing&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;what-i-found&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;What I found&lt;/span&gt;&lt;/h2&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;No early other-race effect:&lt;/strong&gt; Asian and Caucasian faces showed no significant difference at P100 or N170. Differences only showed up later at N250 (especially over PO electrodes), which points away from early visual differences.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;Species differences depend on fine detail:&lt;/strong&gt; Other-species faces did not differ from human faces in low spatial frequencies. The split appeared in high spatial frequencies and broadband images as early as P100, and grew stronger at N170 and N250.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&lt;strong&gt;Note:&lt;/strong&gt; Because of journal length limits, the N250 results were left out of the published paper and only appear in the full thesis.&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;h2 id=&quot;tools-and-stack&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Tools and stack&lt;/span&gt;&lt;/h2&gt;
+&lt;h3 id=&quot;open-source-tools-i-built-for-this&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Open-source tools I built for this&lt;/span&gt;&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;&lt;a rel=&quot;external&quot; href=&quot;https://github.com/altunenes/easylab&quot;&gt;EasyLab&lt;/a&gt;:&lt;/strong&gt; A Python GUI I wrote for my lab to batch resize, rename images for E-Prime 3.0, and apply Fourier and Butterworth spatial frequency filters.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;a rel=&quot;external&quot; href=&quot;https://github.com/altunenes/scramblery&quot;&gt;Scramblery&lt;/a&gt;:&lt;/strong&gt; Image scrambling tool for control stimuli, with an &lt;a rel=&quot;external&quot; href=&quot;https://altunenes.github.io/scramblery/scramblerydemo.html&quot;&gt;online JS demo&lt;/a&gt;.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;&lt;a rel=&quot;external&quot; href=&quot;https://github.com/altunenes/butter2d&quot;&gt;butter2d&lt;/a&gt;:&lt;/strong&gt; A Rust implementation of the Butterworth filter.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;lab-stack&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Lab stack&lt;/span&gt;&lt;/h3&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;strong&gt;BrainVision&lt;/strong&gt; for EEG recording and initial filtering.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;E-Prime 3.0&lt;/strong&gt; for experiment design. Buggy enough to make me think about building an open-source Rust replacement someday.&lt;/li&gt;
+&lt;li&gt;&lt;strong&gt;R&lt;/strong&gt; for all data analysis (&lt;a rel=&quot;external&quot; href=&quot;https://gist.github.com/altunenes/7081d34140335dd7764a92a7bfd12f1d&quot;&gt;workflow gist&lt;/a&gt;).&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h3 id=&quot;fuel&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Fuel&lt;/span&gt;&lt;/h3&gt;
+&lt;p&gt;Large amounts of whatever coffee was around, Candlemass on repeat, and Nurullah, Furkan, and Semih keeping the lab sessions alive.&lt;/p&gt;
+</content>
+        
+    </entry>
+</feed>

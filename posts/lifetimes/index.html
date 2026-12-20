@@ -1,0 +1,130 @@
+<!doctype html><html lang=en><head><meta charset=UTF-8><meta content="IE=edge" http-equiv=X-UA-Compatible><meta content="width=device-width,initial-scale=1.0" name=viewport><script>window.siteIsCanonicalHost = location.hostname === "altunenes.github.io";
+        if (!window.siteIsCanonicalHost) {
+            // This is a copy, not the original: ask crawlers to index the canonical URL instead.
+            var robotsMeta = document.createElement('meta');
+            robotsMeta.name = 'robots';
+            robotsMeta.content = 'noindex, nofollow';
+            document.head.appendChild(robotsMeta);
+        }</script><link href=https://altunenes.github.io/posts/lifetimes/ rel=canonical><title>
+         You'll Finally Understand Lifetimes in Rust After Reading This
+        
+    </title><meta content="You'll Finally Understand Lifetimes in Rust After Reading This" property=og:title><meta content="personal blog" property=og:description><meta content="personal blog" name=description><link href=/icon/favicon.png rel=icon type=image/png><link href=https://altunenes.github.io/fonts.css rel=stylesheet><link href=https://altunenes.github.io/atom.xml rel=alternate title=altunenes type=application/atom+xml><link href=https://altunenes.github.io/theme/light.css rel=stylesheet><link href=https://altunenes.github.io/theme/dark.css id=darkModeStyle rel=stylesheet><script src=https://altunenes.github.io/js/themetoggle.js></script><script>setTheme(getSavedTheme());</script><link href=https://altunenes.github.io/main.css media=screen rel=stylesheet><script>if (window.siteIsCanonicalHost) {
+                var cfBeacon = document.createElement('script');
+                cfBeacon.defer = true;
+                cfBeacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+                cfBeacon.setAttribute('data-cf-beacon', '{"token": "37a0f981a37240aea00b781e300bc6c0"}');
+                document.head.appendChild(cfBeacon);
+            }</script></head><script>// Function to set the theme
+        function setTheme(theme) {
+            document.documentElement.className = theme;
+            localStorage.setItem('theme', theme);
+        }
+
+        // Function to get the saved theme
+        function getSavedTheme() {
+            return localStorage.getItem('theme') || 'light';
+        }
+
+        // Set the theme on page load
+        document.addEventListener('DOMContentLoaded', (event) => {
+            setTheme(getSavedTheme());
+        });</script><body><div class=content><header><div class=main><a href=https://altunenes.github.io/>altunenes</a><div class=socials><a class=social href=https://twitter.com/emportent rel=me> <img alt=x src=https://altunenes.github.io/social_icons/x.svg> </a><a class=social href=https://github.com/altunenes rel=me> <img alt=github src=https://altunenes.github.io/social_icons/github.svg> </a><a href="https://scholar.google.com/citations?user=_OtEw5oAAAAJ&hl" class=social rel=me> <img alt=scholar src=https://altunenes.github.io/social_icons/googlescholar.svg> </a><a class=social href=https://www.linkedin.com/in/enes-altun-0a3076167 rel=me> <img alt=linkedin src=https://altunenes.github.io/social_icons/linkedin.svg> </a><a class=social href=https://www.instagram.com/altunanes/ rel=me> <img alt=instagram src=https://altunenes.github.io/social_icons/instagram.svg> </a><a class=social href=https://orcid.org/0000-0002-6478-6909 rel=me> <img alt=orcid src=https://altunenes.github.io/social_icons/orcid.svg> </a><a class=social href=https://www.shadertoy.com/user/altunenes rel=me> <img alt=shadertoy src=https://altunenes.github.io/social_icons/shadertoy.svg> </a><a class=social href=https://bsky.app/profile/altunenes.bsky.social rel=me> <img alt=bluesky src=https://altunenes.github.io/social_icons/bluesky.svg> </a></div></div><nav><a href=https://altunenes.github.io/posts style=margin-left:.7em>/posts</a><a href=https://altunenes.github.io/about style=margin-left:.7em>/about</a><a href=https://altunenes.github.io/tags style=margin-left:.7em>/tags</a><a href=https://altunenes.github.io/CV style=margin-left:.7em>/CV</a><button aria-label="Toggle dark mode" id=dark-mode-toggle onclick=toggleTheme();><img alt="Light mode" id=sun-icon src=https://altunenes.github.io/feather/sun.svg> <img alt="Dark mode" id=moon-icon src=https://altunenes.github.io/feather/moon.svg></button></nav></header><script>function toggleTheme() {
+    const html = document.documentElement;
+    const currentTheme = html.classList.contains('dark') ? 'dark' : 'light';
+    const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+    
+    html.classList.remove(currentTheme);
+    html.classList.add(newTheme);
+    
+    localStorage.setItem('theme', newTheme);
+    updateThemeToggleIcons();
+}
+
+function updateThemeToggleIcons() {
+    const sunIcon = document.getElementById('sun-icon');
+    const moonIcon = document.getElementById('moon-icon');
+    const isDarkMode = document.documentElement.classList.contains('dark');
+    
+    sunIcon.style.display = isDarkMode ? 'none' : 'inline';
+    moonIcon.style.display = isDarkMode ? 'inline' : 'none';
+}
+
+// Set initial theme
+const savedTheme = localStorage.getItem('theme') || 'light';
+document.documentElement.classList.add(savedTheme);
+updateThemeToggleIcons();</script><main><article><div class=title><div class=page-header>You'll Finally Understand Lifetimes in Rust After Reading This<span class=primary-color style=font-size:1.6em>.</span></div><div class=meta>Posted on <time>2025-03-29</time></div></div><h1>Table of Contents</h1><ul><li><a href=https://altunenes.github.io/posts/lifetimes/#what-lifetimes-actually-do>What lifetimes actually do</a><li><a href=https://altunenes.github.io/posts/lifetimes/#a-broken-example>A broken example</a><li><a href=https://altunenes.github.io/posts/lifetimes/#when-do-you-actually-need-them>When do you actually need them?</a><li><a href=https://altunenes.github.io/posts/lifetimes/#lifetime-elision>Lifetime elision</a></ul><section class=body><p>Lifetimes are usually where Rust beginners hit a wall. The easiest way to learn them is to focus on <em>why</em> the compiler forces you to write them in the first place. If you already know Rust well, you can skip this one.<h2 id=what-lifetimes-actually-do><span style=color:orange>What lifetimes actually do</span></h2><p>Lifetimes tell the Rust compiler how long references (borrowed data) stay valid. Think of borrowing two notes from two friends: you need to know when each friend is going to take their note back, so you do not try to read one that is already gone. In Rust, lifetimes stop dangling references at compile time.<h2 id=a-broken-example><span style=color:orange>A broken example</span></h2><p>This function does not compile:<pre class=giallo style=color:#bfbdb6;background-color:#0d1017><code data-lang=rust><span class=giallo-l><span style=color:#ff8f40>fn</span><span style=color:#ffb454> longest</span><span>(x</span><span style=color:#f29668>: &</span><span style=color:#59c2ff>str</span><span>, y</span><span style=color:#f29668>: &</span><span style=color:#59c2ff>str</span><span>)</span><span style=color:#f29668> -> &</span><span style=color:#59c2ff>str</span><span> {</span></span>
+<span class=giallo-l><span style=color:#ff8f40>    if</span><span> x</span><span style=color:#f29668>.</span><span style=color:#ffb454>len</span><span>() > y</span><span style=color:#f29668>.</span><span style=color:#ffb454>len</span><span>() {</span></span>
+<span class=giallo-l><span>        x</span></span>
+<span class=giallo-l><span>    }</span><span style=color:#ff8f40> else</span><span> {</span></span>
+<span class=giallo-l><span>        y</span></span>
+<span class=giallo-l><span>    }</span></span>
+<span class=giallo-l><span>}</span></span>
+<span class=giallo-l></span>
+<span class=giallo-l><span style=color:#ff8f40>fn</span><span style=color:#ffb454> main</span><span>() {</span></span>
+<span class=giallo-l><span style=color:#ff8f40>    let</span><span> string1</span><span style=color:#f29668> =</span><span style=color:#59c2ff> String</span><span style=color:#f29668>::</span><span style=color:#ffb454>from</span><span>(</span><span style=color:#aad94c>"Hello"</span><span>);</span></span>
+<span class=giallo-l><span style=color:#ff8f40>    let</span><span> string2</span><span style=color:#f29668> =</span><span style=color:#59c2ff> String</span><span style=color:#f29668>::</span><span style=color:#ffb454>from</span><span>(</span><span style=color:#aad94c>"World"</span><span>);</span></span>
+<span class=giallo-l><span style=color:#ff8f40>    let</span><span> result</span><span style=color:#f29668> =</span><span style=color:#ffb454> longest</span><span>(</span><span style=color:#f29668>&</span><span>string1,</span><span style=color:#f29668> &</span><span>string2);</span></span>
+<span class=giallo-l><span style=color:#ffb454>    println!</span><span>(</span><span style=color:#aad94c>"The longest string is {}"</span><span>, result);</span></span>
+<span class=giallo-l><span>}</span></span></code></pre><p>Compiler output:<pre class=giallo style=color:#bfbdb6;background-color:#0d1017><code data-lang=plain><span class=giallo-l><span>error[E0106]: missing lifetime specifier</span></span>
+<span class=giallo-l><span> --> src/main.rs:1:33</span></span>
+<span class=giallo-l><span>  |</span></span>
+<span class=giallo-l><span>1 | fn longest(x: &str, y: &str) -> &str {</span></span>
+<span class=giallo-l><span>  |               ----     ----     ^ expected named lifetime parameter</span></span>
+<span class=giallo-l><span>  |</span></span>
+<span class=giallo-l><span>  = help: this function's return type contains a borrowed value, but the signature does not say whether it is borrowed from `x` or `y`</span></span></code></pre><p>The compiler checks <code>longest</code> by looking only at its signature, not its body. It sees two borrowed inputs and one borrowed return value, so it cannot tell whether the returned <code>&str</code> comes from <code>x</code> or <code>y</code>, or how long it stays safe to use.<pre class=giallo style=color:#bfbdb6;background-color:#0d1017><code data-lang=plain><span class=giallo-l><span>&string1 ──┐</span></span>
+<span class=giallo-l><span>           ├─▶ longest() ──▶ returns &str from... where?</span></span>
+<span class=giallo-l><span>&string2 ──┘</span></span></code></pre><p>Adding a lifetime parameter <code>'a</code> fixes it:<pre class=giallo style=color:#bfbdb6;background-color:#0d1017><code data-lang=rust><span class=giallo-l><span style=color:#ff8f40>fn</span><span style=color:#ffb454> longest</span><span>&lt;'</span><span style=color:#59c2ff>a</span><span>>(x</span><span style=color:#f29668>: &</span><span>'</span><span style=color:#59c2ff>a str</span><span>, y</span><span style=color:#f29668>: &</span><span>'</span><span style=color:#59c2ff>a str</span><span>)</span><span style=color:#f29668> -> &</span><span>'</span><span style=color:#59c2ff>a str</span><span> {</span></span>
+<span class=giallo-l><span style=color:#ff8f40>    if</span><span> x</span><span style=color:#f29668>.</span><span style=color:#ffb454>len</span><span>() > y</span><span style=color:#f29668>.</span><span style=color:#ffb454>len</span><span>() {</span></span>
+<span class=giallo-l><span>        x</span></span>
+<span class=giallo-l><span>    }</span><span style=color:#ff8f40> else</span><span> {</span></span>
+<span class=giallo-l><span>        y</span></span>
+<span class=giallo-l><span>    }</span></span>
+<span class=giallo-l><span>}</span></span>
+<span class=giallo-l></span>
+<span class=giallo-l><span style=color:#ff8f40>fn</span><span style=color:#ffb454> main</span><span>() {</span></span>
+<span class=giallo-l><span style=color:#ff8f40>    let</span><span> string1</span><span style=color:#f29668> =</span><span style=color:#59c2ff> String</span><span style=color:#f29668>::</span><span style=color:#ffb454>from</span><span>(</span><span style=color:#aad94c>"Hello"</span><span>);</span></span>
+<span class=giallo-l><span style=color:#ff8f40>    let</span><span> string2</span><span style=color:#f29668> =</span><span style=color:#59c2ff> String</span><span style=color:#f29668>::</span><span style=color:#ffb454>from</span><span>(</span><span style=color:#aad94c>"World"</span><span>);</span></span>
+<span class=giallo-l><span style=color:#ff8f40>    let</span><span> result</span><span style=color:#f29668> =</span><span style=color:#ffb454> longest</span><span>(</span><span style=color:#f29668>&</span><span>string1,</span><span style=color:#f29668> &</span><span>string2);</span></span>
+<span class=giallo-l><span style=color:#ffb454>    println!</span><span>(</span><span style=color:#aad94c>"The longest string is {}"</span><span>, result);</span></span>
+<span class=giallo-l><span style=color:#ffb454>    println!</span><span>(</span><span style=color:#aad94c>"We can still use string1: {}"</span><span>, string1);</span></span>
+<span class=giallo-l><span>}</span></span></code></pre><pre class=giallo style=color:#bfbdb6;background-color:#0d1017><code data-lang=plain><span class=giallo-l><span>&string1 ('a) ──┐</span></span>
+<span class=giallo-l><span>                ├─▶ longest&lt;'a>() ──▶ returns &'a str</span></span>
+<span class=giallo-l><span>&string2 ('a) ──┘</span></span></code></pre><p>Adding <code>'a</code> does not change how long any value actually lives. It just tells the compiler that the returned reference will stay valid for the <strong>overlapping</strong> lifetime of both inputs (meaning it cannot outlive whichever input is dropped first).<h2 id=when-do-you-actually-need-them><span style=color:orange>When do you actually need them?</span></h2><p>Only when you work with references. If a function takes owned values and returns a new value, lifetimes do not come up:<pre class=giallo style=color:#bfbdb6;background-color:#0d1017><code data-lang=rust><span class=giallo-l><span style=color:#ff8f40>fn</span><span style=color:#ffb454> sum</span><span>(x</span><span style=color:#f29668>:</span><span style=color:#59c2ff> i32</span><span>, y</span><span style=color:#f29668>:</span><span style=color:#59c2ff> i32</span><span>)</span><span style=color:#f29668> -></span><span style=color:#59c2ff> i32</span><span> {</span></span>
+<span class=giallo-l><span>    x</span><span style=color:#f29668> +</span><span> y</span></span>
+<span class=giallo-l><span>}</span></span>
+<span class=giallo-l></span>
+<span class=giallo-l><span style=color:#ff8f40>fn</span><span style=color:#ffb454> main</span><span>() {</span></span>
+<span class=giallo-l><span style=color:#ff8f40>    let</span><span> x</span><span style=color:#f29668> =</span><span style=color:#d2a6ff> 5</span><span>;</span></span>
+<span class=giallo-l><span style=color:#ff8f40>    let</span><span> y</span><span style=color:#f29668> =</span><span style=color:#d2a6ff> 10</span><span>;</span></span>
+<span class=giallo-l><span style=color:#ff8f40>    let</span><span> result</span><span style=color:#f29668> =</span><span style=color:#ffb454> sum</span><span>(x, y);</span></span>
+<span class=giallo-l><span style=color:#ffb454>    println!</span><span>(</span><span style=color:#aad94c>"The sum is {}"</span><span>, result);</span></span>
+<span class=giallo-l><span style=color:#ffb454>    println!</span><span>(</span><span style=color:#aad94c>"We can still use x: {}"</span><span>, x);</span></span>
+<span class=giallo-l><span>}</span></span></code></pre><p>Nothing is borrowed here, and <code>sum</code> returns a brand new <code>i32</code>. (And <code>x</code> is still usable afterward because integers implement <code>Copy</code>, so they get copied instead of moved.)<h2 id=lifetime-elision><span style=color:orange>Lifetime elision</span></h2><p>In real Rust projects you do not write <code>'a</code> everywhere. The compiler applies a set of defaults called lifetime elision rules to infer obvious cases automatically (covered in detail in <a href=https://doc.rust-lang.org/nomicon/lifetime-elision.html rel=external>the Rustonomicon</a>).<p>Even so, lifetimes are one of the core ideas behind how Rust thinks about memory. If I were starting Rust over, I would still write them out and experiment with them a few times before letting elision hide them.</section><div class=post-tags><nav class="nav tags"><ul class=tags><li><a href=https://altunenes.github.io/tags/rust/>rust</a><li><a href=https://altunenes.github.io/tags/lifetimes/>lifetimes</a></ul></nav></div><hr><div class=citation style=color:var(--text-color-secondary);margin-top:2em;font-size:.8em><p style=margin-bottom:.6em;font-size:.9em;font-weight:700>Cite:<p style=margin-bottom:.5em>Altun, E. (2025, March 29). <em>You'll Finally Understand Lifetimes in Rust After Reading This</em>. Retrieved from <a href=https://altunenes.github.io/posts/lifetimes/>https://altunenes.github.io/posts/lifetimes/</a><p><small><a href=http://creativecommons.org/licenses/by/4.0/ rel=license target=_blank>CC BY 4.0</a></small></div></article></main><div class=giscus></div><script>(function () {
+        var here = document.currentScript;
+        if (window.siteIsCanonicalHost === false) return;
+
+        var el = document.createElement('script');
+        el.src = 'https://giscus.app/client.js';
+        el.async = true;
+        el.crossOrigin = 'anonymous';
+
+        
+        
+        var attrs = {
+            'data-repo': "altunenes/altunenes.github.io",
+            'data-repo-id': "R_kgDOL5NyoQ",
+            'data-category': "General",
+            'data-category-id': "DIC_kwDOL5Nyoc4CfU7n",
+            'data-mapping': "pathname",
+            'data-strict': "0",
+            'data-reactions-enabled': "1",
+            'data-emit-metadata': "0",
+            'data-input-position': "bottom",
+            'data-theme': "preferred_color_scheme",
+            'data-lang': "en"
+        };
+        Object.keys(attrs).forEach(function (k) { el.setAttribute(k, attrs[k]); });
+
+        var parent = (here && here.parentNode) || document.querySelector('.giscus') || document.body;
+        parent.appendChild(el);
+    })();</script></div>

@@ -1,0 +1,83 @@
+<!doctype html><html lang=en><head><meta charset=UTF-8><meta content="IE=edge" http-equiv=X-UA-Compatible><meta content="width=device-width,initial-scale=1.0" name=viewport><script>window.siteIsCanonicalHost = location.hostname === "altunenes.github.io";
+        if (!window.siteIsCanonicalHost) {
+            // This is a copy, not the original: ask crawlers to index the canonical URL instead.
+            var robotsMeta = document.createElement('meta');
+            robotsMeta.name = 'robots';
+            robotsMeta.content = 'noindex, nofollow';
+            document.head.appendChild(robotsMeta);
+        }</script><link href=https://altunenes.github.io/posts/cpu/ rel=canonical><title>
+         GStreamer Parallel Video Processing: Worker Count vs Batch Size
+        
+    </title><meta content="GStreamer Parallel Video Processing: Worker Count vs Batch Size" property=og:title><meta content="personal blog" property=og:description><meta content="personal blog" name=description><link href=/icon/favicon.png rel=icon type=image/png><link href=https://altunenes.github.io/fonts.css rel=stylesheet><link href=https://altunenes.github.io/atom.xml rel=alternate title=altunenes type=application/atom+xml><link href=https://altunenes.github.io/theme/light.css rel=stylesheet><link href=https://altunenes.github.io/theme/dark.css id=darkModeStyle rel=stylesheet><script src=https://altunenes.github.io/js/themetoggle.js></script><script>setTheme(getSavedTheme());</script><link href=https://altunenes.github.io/main.css media=screen rel=stylesheet><script>if (window.siteIsCanonicalHost) {
+                var cfBeacon = document.createElement('script');
+                cfBeacon.defer = true;
+                cfBeacon.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+                cfBeacon.setAttribute('data-cf-beacon', '{"token": "37a0f981a37240aea00b781e300bc6c0"}');
+                document.head.appendChild(cfBeacon);
+            }</script></head><script>// Function to set the theme
+        function setTheme(theme) {
+            document.documentElement.className = theme;
+            localStorage.setItem('theme', theme);
+        }
+
+        // Function to get the saved theme
+        function getSavedTheme() {
+            return localStorage.getItem('theme') || 'light';
+        }
+
+        // Set the theme on page load
+        document.addEventListener('DOMContentLoaded', (event) => {
+            setTheme(getSavedTheme());
+        });</script><body><div class=content><header><div class=main><a href=https://altunenes.github.io/>altunenes</a><div class=socials><a class=social href=https://twitter.com/emportent rel=me> <img alt=x src=https://altunenes.github.io/social_icons/x.svg> </a><a class=social href=https://github.com/altunenes rel=me> <img alt=github src=https://altunenes.github.io/social_icons/github.svg> </a><a href="https://scholar.google.com/citations?user=_OtEw5oAAAAJ&hl" class=social rel=me> <img alt=scholar src=https://altunenes.github.io/social_icons/googlescholar.svg> </a><a class=social href=https://www.linkedin.com/in/enes-altun-0a3076167 rel=me> <img alt=linkedin src=https://altunenes.github.io/social_icons/linkedin.svg> </a><a class=social href=https://www.instagram.com/altunanes/ rel=me> <img alt=instagram src=https://altunenes.github.io/social_icons/instagram.svg> </a><a class=social href=https://orcid.org/0000-0002-6478-6909 rel=me> <img alt=orcid src=https://altunenes.github.io/social_icons/orcid.svg> </a><a class=social href=https://www.shadertoy.com/user/altunenes rel=me> <img alt=shadertoy src=https://altunenes.github.io/social_icons/shadertoy.svg> </a><a class=social href=https://bsky.app/profile/altunenes.bsky.social rel=me> <img alt=bluesky src=https://altunenes.github.io/social_icons/bluesky.svg> </a></div></div><nav><a href=https://altunenes.github.io/posts style=margin-left:.7em>/posts</a><a href=https://altunenes.github.io/about style=margin-left:.7em>/about</a><a href=https://altunenes.github.io/tags style=margin-left:.7em>/tags</a><a href=https://altunenes.github.io/CV style=margin-left:.7em>/CV</a><button aria-label="Toggle dark mode" id=dark-mode-toggle onclick=toggleTheme();><img alt="Light mode" id=sun-icon src=https://altunenes.github.io/feather/sun.svg> <img alt="Dark mode" id=moon-icon src=https://altunenes.github.io/feather/moon.svg></button></nav></header><script>function toggleTheme() {
+    const html = document.documentElement;
+    const currentTheme = html.classList.contains('dark') ? 'dark' : 'light';
+    const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+    
+    html.classList.remove(currentTheme);
+    html.classList.add(newTheme);
+    
+    localStorage.setItem('theme', newTheme);
+    updateThemeToggleIcons();
+}
+
+function updateThemeToggleIcons() {
+    const sunIcon = document.getElementById('sun-icon');
+    const moonIcon = document.getElementById('moon-icon');
+    const isDarkMode = document.documentElement.classList.contains('dark');
+    
+    sunIcon.style.display = isDarkMode ? 'none' : 'inline';
+    moonIcon.style.display = isDarkMode ? 'inline' : 'none';
+}
+
+// Set initial theme
+const savedTheme = localStorage.getItem('theme') || 'light';
+document.documentElement.classList.add(savedTheme);
+updateThemeToggleIcons();</script><main><article><div class=title><div class=page-header>GStreamer Parallel Video Processing: Worker Count vs Batch Size<span class=primary-color style=font-size:1.6em>.</span></div><div class=meta>Posted on <time>2025-06-30</time></div></div><h1>Table of Contents</h1><ul><li><a href=https://altunenes.github.io/posts/cpu/#test-setup>Test setup</a><li><a href=https://altunenes.github.io/posts/cpu/#results>Results</a> <ul><li><a href=https://altunenes.github.io/posts/cpu/#worker-count-at-each-count-s-best-batch-size>Worker count (at each count's best batch size)</a><li><a href=https://altunenes.github.io/posts/cpu/#total-time-by-worker-count-and-batch-size>Total time by worker count and batch size</a></ul><li><a href=https://altunenes.github.io/posts/cpu/#what-happened>What happened</a></ul><section class=body><p>Throwing more worker threads at a video pipeline does not always make it faster. In this benchmark on an M3 MacBook Air, jumping from 4 workers to 6 actually made processing <strong>slower</strong> (7.4s to 8.8s), and 8 workers barely beat 4 (7.2s) while cutting efficiency in half.<p>This came out of an earlier <a href=https://discourse.gstreamer.org/t/optimizing-video-frame-processing-with-gstreamer-gpu-acceleration-and-parallel-processing/4190 rel=external>GStreamer Discourse thread</a> on parallel frame processing. Full code is on <a href=https://github.com/altunenes/gstreamer-parallelism-study rel=external>GitHub</a>.<h2 id=test-setup><span style=color:orange>Test setup</span></h2><p>To measure pure CPU scaling without disk or decoder I/O getting in the way, the program runs in two phases:<ol><li><strong>Decode:</strong> GStreamer sequentially decodes a 60 second Big Buck Bunny clip (1440 frames, 1.26 GB total) into RAM.<li><strong>Process:</strong> The main thread groups frames into fixed batches (4, 10, or 20 frames) and sends them over <code>crossbeam</code> channels to a <code>std::thread</code> pool. Each worker runs a heavy synthetic CPU load (matrix multiplication plus recursive Fibonacci).</ol><p>I used <code>std::thread</code> with <code>crossbeam</code> instead of async/await because the load is purely CPU bound. Blocking threads inside an async runtime would just add scheduler noise to the numbers.<ul><li><strong>Hardware:</strong> MacBook Air M3, 16 GB RAM (1.26 GB frame buffer fits with plenty of headroom)<li><strong>Workload:</strong> 1440 frames, batch sizes of 4 (360 batches), 10 (144 batches), and 20 (72 batches)</ul><h2 id=results><span style=color:orange>Results</span></h2><h3 id=worker-count-at-each-count-s-best-batch-size><span style=color:orange>Worker count (at each count's best batch size)</span></h3><table><thead><tr><th>Workers<th>Total Time<th>Avg Frame Time<th>Speedup<th>Efficiency<th>Best Batch<th>Contention<tbody><tr><td>1<td>21.8s<td>14.4ms<td>1.00x<td>100%<td>N/A<td>-<tr><td>2<td>11.3s<td>15.1ms<td>1.94x<td>97%<td>10<td>Low<tr><td>4<td>7.4s<td>19.9ms<td>2.96x<td>74%<td>10<td>Medium<tr><td>6<td>8.8s<td>35.7ms<td>2.48x<td>41%<td>20<td>Medium<tr><td>8<td>7.2s<td>39.0ms<td>3.02x<td>38%<td>20<td>Medium</table><h3 id=total-time-by-worker-count-and-batch-size><span style=color:orange>Total time by worker count and batch size</span></h3><table><thead><tr><th>Workers<th>Batch 4<th>Batch 10<th>Batch 20<th>Optimal<tbody><tr><td>1<td>22.02s<td>21.80s<td>21.99s<td>Any<tr><td>2<td>11.74s<td><strong>11.25s</strong><td>12.05s<td>10<tr><td>4<td>9.71s<td><strong>7.37s</strong><td>9.39s<td>10<tr><td>6<td>9.22s<td>8.93s<td><strong>8.77s</strong><td>20<tr><td>8<td>8.14s<td>7.22s<td><strong>7.19s</strong><td>20</table><h2 id=what-happened><span style=color:orange>What happened</span></h2><ul><li><strong>4 workers is the sweet spot here:</strong> Scaling holds up through 4 workers (7.4s, 74% efficiency, 19.9ms per frame). At 6 workers, average frame time jumps to 35.7ms and total time regresses to 8.8s as threads contend for cache and memory bandwidth. Going to 8 workers claws back the time (7.2s), but only by burning twice the threads for a 0.2s gain.<li><strong>Batch size matters as much as thread count:</strong> On 1 worker, batch size barely moves the needle (21.8s to 22.0s), proving the swings are purely parallel coordination overhead. On 4 workers, picking batch size 4 instead of 10 cost over 30% in total runtime (9.71s vs 7.37s).<li><strong>More workers need bigger batches:</strong> Pools of 2 to 4 workers peaked at batch size 10 (enough chunks for load balancing without excessive channel traffic). Pools of 6 to 8 workers needed batch size 20 to cut synchronization overhead and keep cache locality.</ul><p>These exact numbers belong to an M3 Air and this synthetic workload, so real video filters will land on different sweet spots. The useful rule is that worker count and batch size interact enough to swing throughput by 30%+, so tuning one without the other leaves performance on the table.</section><div class=post-tags><nav class="nav tags"><ul class=tags><li><a href=https://altunenes.github.io/tags/cpu/>cpu</a><li><a href=https://altunenes.github.io/tags/gstreamer/>gstreamer</a><li><a href=https://altunenes.github.io/tags/video/>video</a><li><a href=https://altunenes.github.io/tags/rust/>rust</a><li><a href=https://altunenes.github.io/tags/experiment/>experiment</a></ul></nav></div><hr><div class=citation style=color:var(--text-color-secondary);margin-top:2em;font-size:.8em><p style=margin-bottom:.6em;font-size:.9em;font-weight:700>Cite:<p style=margin-bottom:.5em>Altun, E. (2025, June 30). <em>GStreamer Parallel Video Processing: Worker Count vs Batch Size</em>. Retrieved from <a href=https://altunenes.github.io/posts/cpu/>https://altunenes.github.io/posts/cpu/</a><p><small><a href=http://creativecommons.org/licenses/by/4.0/ rel=license target=_blank>CC BY 4.0</a></small></div></article></main><div class=giscus></div><script>(function () {
+        var here = document.currentScript;
+        if (window.siteIsCanonicalHost === false) return;
+
+        var el = document.createElement('script');
+        el.src = 'https://giscus.app/client.js';
+        el.async = true;
+        el.crossOrigin = 'anonymous';
+
+        
+        
+        var attrs = {
+            'data-repo': "altunenes/altunenes.github.io",
+            'data-repo-id': "R_kgDOL5NyoQ",
+            'data-category': "General",
+            'data-category-id': "DIC_kwDOL5Nyoc4CfU7n",
+            'data-mapping': "pathname",
+            'data-strict': "0",
+            'data-reactions-enabled': "1",
+            'data-emit-metadata': "0",
+            'data-input-position': "bottom",
+            'data-theme': "preferred_color_scheme",
+            'data-lang': "en"
+        };
+        Object.keys(attrs).forEach(function (k) { el.setAttribute(k, attrs[k]); });
+
+        var parent = (here && here.parentNode) || document.querySelector('.giscus') || document.body;
+        parent.appendChild(el);
+    })();</script></div>

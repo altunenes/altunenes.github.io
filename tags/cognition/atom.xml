@@ -1,0 +1,83 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+    <title>altunenes - cognition</title>
+    <subtitle>personal blog</subtitle>
+    <link rel="self" type="application/atom+xml" href="https://altunenes.github.io/tags/cognition/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://altunenes.github.io/"/>
+    <generator uri="https://www.getzola.org/">Zola</generator>
+    <updated>2026-10-17T00:00:00+00:00</updated>
+    <id>https://altunenes.github.io/tags/cognition/atom.xml</id>
+    <entry xml:lang="en">
+        <title>AI and the dopamine loop</title>
+        <published>2026-10-17T00:00:00+00:00</published>
+        <updated>2026-10-17T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://altunenes.github.io/posts/aianddopamine/"/>
+        <id>https://altunenes.github.io/posts/aianddopamine/</id>
+        
+        <content type="html" xml:base="https://altunenes.github.io/posts/aianddopamine/">&lt;h2 id=&quot;effort-without-reward&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Effort without reward&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;I think blindly offloading our work to AI (vibe coding, vibe writing, vibe everything) is slowly disrupting the dopamine system, and I see it more as a general problem in society than a programmer thing. Dopamine is not pleasure, it is closer to wanting and to learning from the gap between expected and actual outcome &lt;em&gt;(&lt;a rel=&quot;external&quot; href=&quot;https://doi.org/10.1126/science.275.5306.1593&quot;&gt;reward prediction error&lt;/a&gt;)&lt;/em&gt;. Effort and outcome normally come tightly coupled in time, and with enough pairing the effort itself gains some reward value &lt;em&gt;(&lt;a rel=&quot;external&quot; href=&quot;https://doi.org/10.1037/0033-295X.99.2.248&quot;&gt;learned industriousness&lt;/a&gt;)&lt;/em&gt;.&lt;/p&gt;
+&lt;p&gt;What I observe is that this coupling is gone. The outcome arrives without the effort, and the human role becomes mostly prompting and verifying, or not even verifying. Once good outputs become the expectation, the positive prediction error goes to ~0, and the only remaining errors are negative ones &lt;em&gt;(hallucinations, silent breakage)&lt;/em&gt;. And for the ones who do check, continuous verification is exactly the kind of sustained cognitive control that makes further control more costly &lt;em&gt;(&lt;a rel=&quot;external&quot; href=&quot;https://doi.org/10.1016/j.cub.2022.07.010&quot;&gt;glutamate in the lateral PFC&lt;/a&gt;)&lt;/em&gt;.&lt;/p&gt;
+&lt;p&gt;There is also the ownership part. We value things more when we build them ourselves, but only if we actually finish them &lt;em&gt;(&lt;a rel=&quot;external&quot; href=&quot;https://doi.org/10.1016/j.jcps.2011.08.002&quot;&gt;IKEA effect&lt;/a&gt;)&lt;/em&gt;. And the feeling of &quot;I did this&quot; depends on the brain predicting the outcome of its own action &lt;em&gt;(&lt;a rel=&quot;external&quot; href=&quot;https://doi.org/10.1038/nn827&quot;&gt;sense of agency&lt;/a&gt;)&lt;/em&gt;. A prompt doesn&#39;t give much to predict, so the result is experienced more like something that happened to us than something we did.&lt;/p&gt;
+&lt;p&gt;So I don&#39;t think the &quot;fried brain&quot; is only about workload. Short term it&#39;s fatigue. Long term my worry is that effortful work loses its value, since the effort-reward association is no longer being reinforced.&lt;/p&gt;
+</content>
+        
+    </entry>
+    <entry xml:lang="en">
+        <title>Theory of Mind and Other Controversies in Animal Cognition Research</title>
+        <published>2021-04-19T00:00:00+00:00</published>
+        <updated>2021-04-19T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://altunenes.github.io/posts/animals/"/>
+        <id>https://altunenes.github.io/posts/animals/</id>
+        
+        <content type="html" xml:base="https://altunenes.github.io/posts/animals/">&lt;p&gt;In animal cognition, the most exciting explanation is usually wrong. Sara Shettleworth called the boring alternatives &quot;killjoy explanations&quot; (Shettleworth, 2010), and they keep winning.&lt;/p&gt;
+&lt;h2 id=&quot;clever-hans&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Clever Hans&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;Clever Hans was a horse trained by Wilhelm von Osten to tap out math answers with his hoof. A committee led by Carl Stumpf removed the owner from sight, and Hans still got answers right. Only when psychologist Oskar Pfungst hid the questioner as well did the trick fall apart. Hans was not reading the blackboard. He was reading tiny, unconscious movements in the questioner&#39;s head and eyebrows whenever he reached the right tap count.&lt;/p&gt;
+&lt;div align=&quot;center&quot;&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th style=&quot;text-align: center&quot;&gt;&lt;img src=&quot;/images/hans.png&quot; alt=&quot;Clever Hans&quot; /&gt;&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: center&quot;&gt;&lt;em&gt;Hans, the horse who could do math.&lt;/em&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;/div&gt;
+&lt;h2 id=&quot;chimp-working-memory&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Chimp working memory&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;Even controlled lab experiments fall into similar traps. Inoue and Matsuzawa (2007) reported that young chimpanzees beat adult humans at recalling flashed numbers, and compared it to eidetic imagery:&lt;/p&gt;
+&lt;blockquote&gt;
+&lt;p&gt;&quot;Our study shows that young chimpanzees have an extraordinary working memory capability for numerical recollection better than that of human adults. The results fit well with what we know about the eidetic imagery in humans.&quot;&lt;/p&gt;
+&lt;/blockquote&gt;
+&lt;p&gt;The catch was training. The chimps had practiced for years; the humans had not. Three years later, Cook and Wilson (2010) gave humans the same level of training, and the humans beat the chimps with 93% to 97% accuracy. Ayumu, the star chimp from the original study, was mainly a product of practice.&lt;/p&gt;
+&lt;p&gt;Humphrey (2012) proposed another angle: maybe Ayumu had synesthesia (linking numbers to colors). It is an interesting idea, though there is no solid evidence for it yet.&lt;/p&gt;
+&lt;h2 id=&quot;theory-of-mind&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Theory of mind&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;Theory of mind is the ability to model what someone else knows or intends, not just what they do (&quot;he intends to eat the banana&quot; rather than &quot;he takes the banana&quot;). Because we cannot ask animals what they are thinking, we have to infer it from behavior.&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th style=&quot;text-align: center&quot;&gt;&lt;img src=&quot;/images/hare2001.png&quot; alt=&quot;Hare et al. 2001 chimpanzee food competition setup&quot; /&gt;&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td style=&quot;text-align: center&quot;&gt;&lt;em&gt;Fig 1: Hare et al. (2001) food competition task. A subordinate and dominant chimp enter from opposite doors. Only the subordinate sees where hidden food is placed. Subordinates avoided food the dominant could see, which the authors took as evidence that chimps track what others perceive.&lt;/em&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+&lt;p&gt;Call and Tomasello (2008) argue experiments like this show chimpanzees read intentions. Povinelli and Vonk (2003) and Penn et al. (2008) offer the killjoy version: chimps only need to read behavior, using past experience about what happens when you grab food in front of a dominant animal. Behavior alone rarely settles which one is happening inside the head.&lt;/p&gt;
+&lt;h2 id=&quot;mirrors-and-captivity&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Mirrors and captivity&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;In Gallup&#39;s (1970) mirror test, chimpanzees were exposed to a mirror, marked with dye under anesthesia, and then touched the mark more often once the mirror returned. That result is still widely treated as proof of self recognition.&lt;/p&gt;
+&lt;p&gt;I am not convinced it proves what people think it proves. Humans look in a mirror and see a representation of themselves, so we assume chimps do too. Povinelli (2000) pointed out a simpler reading: a chimp may treat the reflection as a strange object whose movements it can control, without any higher order model of self.&lt;/p&gt;
+&lt;p&gt;Gallup&#39;s own follow up (Gallup et al., 1971) made the problem sharper. Chimps raised in isolation in a lab failed the mirror test altogether. That fits Janmaat&#39;s (2019) point about brain plasticity and environment: captive studies get cited far more than field work, even though captivity reshapes the exact cognitive abilities we are trying to measure.&lt;/p&gt;
+&lt;h2 id=&quot;references&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;References&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;Call, J., &amp;amp; Tomasello, M. (2008). Does the chimpanzee have a theory of mind? 30 years later. Trends in Cognitive Sciences, 12(5), 187-192. doi:10.1016/j.tics.2008.02.010&lt;/p&gt;
+&lt;p&gt;Cook, P., &amp;amp; Wilson, M. (2010). Do young chimpanzees have extraordinary working memory? Psychonomic Bulletin &amp;amp; Review, 17(4), 599-600. doi:10.3758/pbr.17.4.599&lt;/p&gt;
+&lt;p&gt;Gallup, G. G. (1970). Chimpanzees: Self-Recognition. Science, 167(3914), 86-87. doi:10.1126/science.167.3914.86&lt;/p&gt;
+&lt;p&gt;Gallup, G. G., McClure, M. K., Hill, S. D., &amp;amp; Bundy, R. A. (1971). Capacity for Self-Recognition in Differentially Reared Chimpanzees. The Psychological Record, 21(1), 69-74. doi:10.1007/bf03393991&lt;/p&gt;
+&lt;p&gt;Hare, B., Call, J., &amp;amp; Tomasello, M. (2001). Do chimpanzees know what conspecifics know? Animal Behaviour, 61(1), 139-151. doi:10.1006/anbe.2000.1518&lt;/p&gt;
+&lt;p&gt;Humphrey, N. (2012). &quot;This chimp will kick your ass at memory games, but how the hell does he do it?&quot; Trends in Cognitive Sciences, 16(7), 353-355. doi:10.1016/j.tics.2012.05.002&lt;/p&gt;
+&lt;p&gt;Inoue, S., &amp;amp; Matsuzawa, T. (2007). Working memory of numerals in chimpanzees. Current Biology, 17(23), R1004-R1005. doi:10.1016/j.cub.2007.10.027&lt;/p&gt;
+&lt;p&gt;Janmaat, K. R. L. (2019). What animals do not do or fail to find: A novel observational approach for studying cognition in the wild. Evolutionary Anthropology: Issues, News, and Reviews. doi:10.1002/evan.21794&lt;/p&gt;
+&lt;p&gt;Penn, D. C., Holyoak, K. J., &amp;amp; Povinelli, D. J. (2008). Darwin&#39;s mistake: Explaining the discontinuity between human and nonhuman minds. Behavioral and Brain Sciences, 31, 109-178.&lt;/p&gt;
+&lt;p&gt;Povinelli, D. (2000). Folk physics for apes. Oxford, England: Oxford University Press.&lt;/p&gt;
+&lt;p&gt;Povinelli, D. J., &amp;amp; Vonk, J. (2003). Chimpanzee minds: Suspiciously human? Trends in Cognitive Sciences, 7, 157-160.&lt;/p&gt;
+&lt;p&gt;Shettleworth, S. J. (2010). Clever animals and killjoy explanations in comparative psychology. Trends in Cognitive Sciences, 14(11), 477-481. doi:10.1016/j.tics.2010.07.002&lt;/p&gt;
+</content>
+        
+    </entry>
+</feed>

@@ -1,0 +1,48 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+    <title>altunenes - fractal</title>
+    <subtitle>personal blog</subtitle>
+    <link rel="self" type="application/atom+xml" href="https://altunenes.github.io/tags/fractal/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://altunenes.github.io/"/>
+    <generator uri="https://www.getzola.org/">Zola</generator>
+    <updated>2023-09-30T00:00:00+00:00</updated>
+    <id>https://altunenes.github.io/tags/fractal/atom.xml</id>
+    <entry xml:lang="en">
+        <title>Asahi illusion on a fractal</title>
+        <published>2023-09-30T00:00:00+00:00</published>
+        <updated>2023-09-30T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://altunenes.github.io/posts/asahi/"/>
+        <id>https://altunenes.github.io/posts/asahi/</id>
+        
+        <content type="html" xml:base="https://altunenes.github.io/posts/asahi/">&lt;p&gt;Stare at the center of the petals below. It looks brighter than the white background, even though the pixels are identical.&lt;/p&gt;
+&lt;div align=&quot;center&quot;&gt;
+&lt;iframe width=&quot;640&quot; height=&quot;360&quot; frameborder=&quot;0&quot; src=&quot;https://www.shadertoy.com/embed/DsfyRX?gui=true&amp;t=10&amp;paused=true&amp;muted=false&quot; allowfullscreen&gt;&lt;/iframe&gt;
+&lt;/div&gt;
+&lt;p&gt;Bruno Laeng&#39;s work on the Asahi illusion showed that this is not just a subjective impression: your pupils actually constrict, as if you were looking into sunlight.&lt;/p&gt;
+&lt;p&gt;The response is not instant. There is a clear delay before the pupil contracts, and activity in primary visual cortex (V1) comes first, suggesting V1 helps drive the autonomic response through pathways that are still being mapped out (&lt;a rel=&quot;external&quot; href=&quot;https://academic.oup.com/cercor/article/33/12/7952/7084649?login=false&quot;&gt;paper&lt;/a&gt;).&lt;/p&gt;
+&lt;h2 id=&quot;two-more-variants&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Two more variants&lt;/span&gt;&lt;/h2&gt;
+&lt;div align=&quot;center&quot;&gt;
+&lt;iframe width=&quot;640&quot; height=&quot;360&quot; frameborder=&quot;0&quot; src=&quot;https://www.shadertoy.com/embed/MX23Wz?gui=true&amp;t=10&amp;paused=true&amp;muted=false&quot; allowfullscreen&gt;&lt;/iframe&gt;
+&lt;/div&gt;
+&lt;div align=&quot;center&quot;&gt;
+&lt;iframe width=&quot;640&quot; height=&quot;360&quot; frameborder=&quot;0&quot; src=&quot;https://www.shadertoy.com/embed/43SGDh?gui=true&amp;t=10&amp;paused=true&amp;muted=false&quot; allowfullscreen&gt;&lt;/iframe&gt;
+&lt;/div&gt;
+&lt;h2 id=&quot;desktop-downloads&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Desktop downloads&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;I also compiled interactive Rust builds with a GUI so you can tweak colors and parameters directly (&lt;a rel=&quot;external&quot; href=&quot;https://github.com/altunenes/rusty_art&quot;&gt;source code&lt;/a&gt;):&lt;/p&gt;
+&lt;table&gt;&lt;thead&gt;&lt;tr&gt;&lt;th&gt;Software Version&lt;/th&gt;&lt;th&gt;Operating System&lt;/th&gt;&lt;th&gt;Download Link&lt;/th&gt;&lt;/tr&gt;&lt;/thead&gt;&lt;tbody&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Asahi&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;macOS&lt;/td&gt;&lt;td&gt;&lt;a rel=&quot;external&quot; href=&quot;https://github.com/altunenes/rusty_art/releases/download/v1.0.4/asahi-macos-latest.zip&quot;&gt;Download&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Ubuntu&lt;/td&gt;&lt;td&gt;&lt;a rel=&quot;external&quot; href=&quot;https://github.com/altunenes/rusty_art/releases/download/v1.0.4/asahi-ubuntu-latest.zip&quot;&gt;Download&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Windows&lt;/td&gt;&lt;td&gt;&lt;a rel=&quot;external&quot; href=&quot;https://github.com/altunenes/rusty_art/releases/download/v1.0.4/asahi-windows-latest.zip&quot;&gt;Download&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;strong&gt;Asahi2&lt;/strong&gt;&lt;/td&gt;&lt;td&gt;macOS&lt;/td&gt;&lt;td&gt;&lt;a rel=&quot;external&quot; href=&quot;https://github.com/altunenes/rusty_art/releases/download/v1.0.4/asahi2-macos-latest.zip&quot;&gt;Download&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Ubuntu&lt;/td&gt;&lt;td&gt;&lt;a rel=&quot;external&quot; href=&quot;https://github.com/altunenes/rusty_art/releases/download/v1.0.4/asahi2-ubuntu-latest.zip&quot;&gt;Download&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;tr&gt;&lt;td&gt;&lt;/td&gt;&lt;td&gt;Windows&lt;/td&gt;&lt;td&gt;&lt;a rel=&quot;external&quot; href=&quot;https://github.com/altunenes/rusty_art/releases/download/v1.0.4/asahi2-windows-latest.zip&quot;&gt;Download&lt;/a&gt;&lt;/td&gt;&lt;/tr&gt;
+&lt;/tbody&gt;&lt;/table&gt;
+</content>
+        
+    </entry>
+</feed>

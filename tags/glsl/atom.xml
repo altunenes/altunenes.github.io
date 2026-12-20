@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<feed xmlns="http://www.w3.org/2005/Atom" xml:lang="en">
+    <title>altunenes - glsl</title>
+    <subtitle>personal blog</subtitle>
+    <link rel="self" type="application/atom+xml" href="https://altunenes.github.io/tags/glsl/atom.xml"/>
+    <link rel="alternate" type="text/html" href="https://altunenes.github.io/"/>
+    <generator uri="https://www.getzola.org/">Zola</generator>
+    <updated>2025-08-13T00:00:00+00:00</updated>
+    <id>https://altunenes.github.io/tags/glsl/atom.xml</id>
+    <entry xml:lang="en">
+        <title>Why Shaders Turn Black: negatives in pow() and sqrt()</title>
+        <published>2025-08-13T00:00:00+00:00</published>
+        <updated>2025-08-13T00:00:00+00:00</updated>
+        
+        <author>
+          <name>Unknown</name>
+        </author>
+        
+        <link rel="alternate" type="text/html" href="https://altunenes.github.io/posts/forbidden/"/>
+        <id>https://altunenes.github.io/posts/forbidden/</id>
+        
+        <content type="html" xml:base="https://altunenes.github.io/posts/forbidden/">&lt;p&gt;Random black pixels in a shader usually come down to a silent domain error in &lt;code&gt;sqrt()&lt;/code&gt; or &lt;code&gt;pow()&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;In GLSL, &lt;code&gt;sqrt(x)&lt;/code&gt; is undefined for &lt;code&gt;x &amp;lt; 0&lt;/code&gt;, and &lt;code&gt;pow(x, y)&lt;/code&gt; is undefined for any &lt;code&gt;x &amp;lt; 0&lt;/code&gt; (even when &lt;code&gt;y&lt;/code&gt; is an integer) or when &lt;code&gt;x == 0&lt;/code&gt; and &lt;code&gt;y &amp;lt;= 0&lt;/code&gt;. Most GPUs emit &lt;code&gt;NaN&lt;/code&gt;, which poisons every calculation downstream and renders as black. Compilers rarely warn you.&lt;/p&gt;
+&lt;h2 id=&quot;the-error-and-the-fix&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;The error and the fix&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;Left side (red) runs the math directly. Right side (green) wraps the input in &lt;code&gt;abs()&lt;/code&gt;.&lt;/p&gt;
+&lt;p&gt;&lt;strong&gt;1. &lt;code&gt;y = sqrt(sin(x))&lt;/code&gt;&lt;/strong&gt; (gaps appear wherever &lt;code&gt;sin(x)&lt;/code&gt; goes negative)&lt;/p&gt;
+&lt;div align=&quot;center&quot;&gt;
+&lt;iframe width=&quot;640&quot; height=&quot;360&quot; frameborder=&quot;0&quot; src=&quot;[https://www.shadertoy.com/embed/W3yXWc?gui=true&amp;t=10&amp;paused=true&amp;muted=false](https://www.shadertoy.com/embed/W3yXWc?gui=true&amp;t=10&amp;paused=true&amp;muted=false)&quot; allowfullscreen&gt;&lt;/iframe&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;strong&gt;2. &lt;code&gt;y = pow(sin(x), 2.5)&lt;/code&gt;&lt;/strong&gt;&lt;/p&gt;
+&lt;div align=&quot;center&quot;&gt;
+&lt;iframe width=&quot;640&quot; height=&quot;360&quot; frameborder=&quot;0&quot; src=&quot;[https://www.shadertoy.com/embed/33GSDc?gui=true&amp;t=10&amp;paused=true&amp;muted=false](https://www.shadertoy.com/embed/33GSDc?gui=true&amp;t=10&amp;paused=true&amp;muted=false)&quot; allowfullscreen&gt;&lt;/iframe&gt;
+&lt;/div&gt;
+&lt;p&gt;&lt;small&gt;&lt;em&gt;Note: if a ShaderToy embed looks blank, try refreshing the page.&lt;/em&gt;&lt;/small&gt;&lt;/p&gt;
+&lt;p&gt;Because the result is undefined, different GPUs fail in different ways. Desktop GPUs usually leave clean gaps. On an iPhone 6s, &lt;code&gt;sqrt()&lt;/code&gt; silently hides the gap while &lt;code&gt;pow()&lt;/code&gt; renders solid black columns across the frame:&lt;/p&gt;
+&lt;div align=&quot;center&quot; style=&quot;display: flex; justify-content: center; gap: 10px; flex-wrap: wrap;&quot;&gt;
+    &lt;img src=&quot;/images/iphone6s_1.jpg&quot; width=&quot;48%&quot; alt=&quot;iPhone 6s screenshot of sqrt shader without gaps&quot;&gt;
+    &lt;img src=&quot;/images/iphone6s_2.jpg&quot; width=&quot;48%&quot; alt=&quot;iPhone 6s screenshot of pow shader with black columns&quot;&gt;
+&lt;/div&gt;
+&lt;div align=&quot;center&quot;&gt;
+&lt;small&gt;&lt;em&gt;iPhone 6s output: no visible gap on &lt;code&gt;sqrt&lt;/code&gt;, vertical black columns on &lt;code&gt;pow&lt;/code&gt;.&lt;/em&gt;&lt;/small&gt;
+&lt;/div&gt;
+&lt;h2 id=&quot;why-it-breaks-and-when-abs-lies&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;Why it breaks, and when abs() lies&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;GPUs typically implement &lt;code&gt;pow(x, y)&lt;/code&gt; as &lt;code&gt;exp2(y * log2(x))&lt;/code&gt; [1, 2]. Pass a negative base into &lt;code&gt;log2(x)&lt;/code&gt; and the hardware produces &lt;code&gt;NaN&lt;/code&gt;, even if the exponent is an integer.&lt;/p&gt;
+&lt;p&gt;Slapping &lt;code&gt;abs()&lt;/code&gt; on everything stops the black pixels, but it can introduce silent math bugs. Take &lt;code&gt;(-2)^3&lt;/code&gt;:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;&lt;code&gt;pow(-2.0, 3.0)&lt;/code&gt; is undefined under the &lt;code&gt;log2&lt;/code&gt;/&lt;code&gt;exp2&lt;/code&gt; path.&lt;/li&gt;
+&lt;li&gt;&lt;code&gt;pow(abs(-2.0), 3.0)&lt;/code&gt; returns &lt;code&gt;8.0&lt;/code&gt; instead of &lt;code&gt;-8.0&lt;/code&gt;, flipping lighting or procedural shapes.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;p&gt;When you need to preserve the sign for odd powers, keep it branchless:&lt;/p&gt;
+&lt;pre class=&quot;giallo&quot; style=&quot;color: #BFBDB6; background-color: #0D1017;&quot; &gt;&lt;code data-lang=&quot;glsl&quot;&gt;&lt;span class=&quot;giallo-l&quot;&gt;&lt;span style=&quot;color: #FF8F40;&quot;&gt;float&lt;/span&gt;&lt;span&gt; result &lt;/span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt;=&lt;/span&gt;&lt;span style=&quot;color: #F07178;&quot;&gt; pow&lt;/span&gt;&lt;span&gt;(&lt;/span&gt;&lt;span style=&quot;color: #FFB454;&quot;&gt;abs&lt;/span&gt;&lt;span&gt;(x)&lt;/span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;,&lt;/span&gt;&lt;span&gt; y)&lt;/span&gt;&lt;span style=&quot;color: #F29668;&quot;&gt; *&lt;/span&gt;&lt;span style=&quot;color: #F07178;&quot;&gt; sign&lt;/span&gt;&lt;span&gt;(x)&lt;/span&gt;&lt;span style=&quot;color: #BFBDB6B3;&quot;&gt;;&lt;/span&gt;&lt;/span&gt;&lt;/code&gt;&lt;/pre&gt;
+&lt;p&gt;Avoid guarding with &lt;code&gt;if (x &amp;gt;= 0.0)&lt;/code&gt; in hot paths, since branches cause thread divergence across GPU warps (&lt;a rel=&quot;external&quot; href=&quot;https://theorangeduck.com/page/avoiding-shader-conditionals&quot;&gt;theorangeduck&lt;/a&gt;, [3]). In practice, three habits cover almost every case:&lt;/p&gt;
+&lt;ul&gt;
+&lt;li&gt;Use &lt;code&gt;x * x&lt;/code&gt; instead of &lt;code&gt;pow(x, 2.0)&lt;/code&gt; for small integer powers. It is faster and skips &lt;code&gt;log2&lt;/code&gt;/&lt;code&gt;exp2&lt;/code&gt; completely [1, 2].&lt;/li&gt;
+&lt;li&gt;Clamp inputs with &lt;code&gt;max(v, 0.0)&lt;/code&gt; right after operations like &lt;code&gt;dot()&lt;/code&gt; where floating point drift can dip below zero.&lt;/li&gt;
+&lt;li&gt;Use &lt;code&gt;pow(abs(x), y) * sign(x)&lt;/code&gt; whenever the sign matters.&lt;/li&gt;
+&lt;/ul&gt;
+&lt;h2 id=&quot;references&quot;&gt;&lt;span style=&quot;color:orange;&quot;&gt;References&lt;/span&gt;&lt;/h2&gt;
+&lt;p&gt;[1] &lt;a rel=&quot;external&quot; href=&quot;https://community.khronos.org/t/pow-x-2-different-then-x-x/70839/3&quot;&gt;Khronos Forums: &quot;Pow(x, 2) different then x*x?&quot;&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;[2] &lt;a rel=&quot;external&quot; href=&quot;https://gpuopen.com/learn/amd-lab-notes/amd-lab-notes-register-pressure-readme/&quot;&gt;Register pressure in AMD CDNA2 GPUs&lt;/a&gt;&lt;/p&gt;
+&lt;p&gt;[3] &lt;a rel=&quot;external&quot; href=&quot;https://gpuopen.com/download/GDC2017-Advanced-Shader-Programming-On-GCN.pdf&quot;&gt;Advanced Shader Programming on GCN&lt;/a&gt;&lt;/p&gt;
+</content>
+        
+    </entry>
+</feed>
